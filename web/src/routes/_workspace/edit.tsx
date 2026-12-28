@@ -119,6 +119,7 @@ function EditPage() {
   });
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saveUnchanged, setSaveUnchanged] = useState(false);
   const [check, setCheck] = useState(VALID);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -263,7 +264,8 @@ function EditPage() {
       }),
     onSuccess: (res) => {
       setSaveError(null);
-      setComment("");
+      if (!res.unchanged) setComment("");
+      setSaveUnchanged(res.unchanged);
       setSavedAt(Date.now());
       // 立刻把基线推到刚提交的内容,不等 getKey 重新拉回来
       setBaseline({ value, format, isSecret, description });
@@ -287,9 +289,17 @@ function EditPage() {
   });
 
   const saveRef = useRef<() => void>(() => {});
-  const saveBlocked = !check.ok;
+  const saveBlocked = (isNew || dirty) && !check.ok;
   saveRef.current = () => {
-    if (!save.isPending && !saveBlocked) save.mutate();
+    if (save.isPending || saveBlocked || data === undefined) return;
+    // 复用按钮和快捷键入口；未编辑的脱敏密钥也不应提交占位值。
+    if (!isNew && !dirty) {
+      setSaveError(null);
+      setSaveUnchanged(true);
+      setSavedAt(Date.now());
+      return;
+    }
+    save.mutate();
   };
 
   const del = useMutation({
@@ -484,34 +494,36 @@ function EditPage() {
             <Box component="span" sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: state.active }} />
             {t("edit.unsaved")}
           </Box>
-        ) : savedAt !== null ? (
-          <Box
-            key={savedAt}
-            role="status"
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: sp[1],
-              fontSize: 12,
-              color: state.success,
-              animation: `${savedPulse} 4s cubic-bezier(0.16, 1, 0.3, 1) both`,
-              "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-            }}
-          >
+        ) : null}
+        <Box role="status" aria-live="polite">
+          {!dirty && savedAt !== null && (
             <Box
-              component="span"
+              key={savedAt}
               sx={{
-                width: 7,
-                height: 7,
-                borderRadius: "50%",
-                bgcolor: state.success,
-                animation: `${savedDot} 900ms cubic-bezier(0.16, 1, 0.3, 1) both`,
+                display: "flex",
+                alignItems: "center",
+                gap: sp[1],
+                fontSize: 12,
+                color: saveUnchanged ? ink.muted : state.success,
+                animation: `${savedPulse} 4s cubic-bezier(0.16, 1, 0.3, 1) both`,
                 "@media (prefers-reduced-motion: reduce)": { animation: "none" },
               }}
-            />
-            {t("edit.savedPushed")}
-          </Box>
-        ) : null}
+            >
+              <Box
+                component="span"
+                sx={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  bgcolor: saveUnchanged ? ink.muted : state.success,
+                  animation: saveUnchanged ? "none" : `${savedDot} 900ms cubic-bezier(0.16, 1, 0.3, 1) both`,
+                  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+                }}
+              />
+              {t(saveUnchanged ? "edit.noChanges" : "edit.savedPushed")}
+            </Box>
+          )}
+        </Box>
         <Box sx={{ flex: 1 }} />
         <Box sx={{ display: "flex", alignItems: "center", gap: sp[1] }}>
           <Button
@@ -535,7 +547,7 @@ function EditPage() {
                 variant="contained"
                 startIcon={<Save size={15} />}
                 disabled={save.isPending || saveBlocked}
-                onClick={() => save.mutate()}
+                onClick={() => saveRef.current()}
                 sx={{ minWidth: 88 }}
               >
                 {save.isPending ? t("edit.saving") : t("action.save")}

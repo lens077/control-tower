@@ -78,6 +78,8 @@ type PutParams struct {
 	Description string
 	IsSecret    bool
 	Author      string
+	// ForceRevision 仅用于明确的历史回滚操作，普通保存无变化时不生成版本。
+	ForceRevision bool
 }
 
 // ConfigRepo 数据访问接口(由 data 层实现)
@@ -85,8 +87,8 @@ type ConfigRepo interface {
 	ListNamespaces(ctx context.Context) ([]*NamespaceInfo, error)
 	ListEntries(ctx context.Context, namespace, environment, keyPrefix string) ([]*ConfigEntry, error)
 	GetEntry(ctx context.Context, namespace, environment, key string) (*ConfigEntry, error)
-	// PutEntry 在单事务内 upsert 配置项(version+1)并追加一条 revision,返回更新后的条目。
-	PutEntry(ctx context.Context, in PutParams) (*ConfigEntry, error)
+	// PutEntry 在行锁事务内判定变更；无变化返回原条目及 unchanged=true，不写历史或发通知。
+	PutEntry(ctx context.Context, in PutParams) (*ConfigEntry, bool, error)
 	DeleteEntry(ctx context.Context, namespace, environment, key string) (bool, error)
 	ListRevisions(ctx context.Context, namespace, environment, key string) ([]*ConfigRevision, error)
 	GetRevision(ctx context.Context, namespace, environment, key string, version int32) (*ConfigRevision, error)
@@ -146,14 +148,14 @@ func (uc *ConfigUseCase) GetKey(ctx context.Context, namespace, environment, key
 }
 
 // PutKey 保存前依次做语法和已登记的结构校验，再写入。
-func (uc *ConfigUseCase) PutKey(ctx context.Context, in PutParams) (*ConfigEntry, error) {
+func (uc *ConfigUseCase) PutKey(ctx context.Context, in PutParams) (*ConfigEntry, bool, error) {
 	if err := ValidateFormat(in.Format, in.Value); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if uc.validator != nil {
 		target := ContentTarget{Namespace: in.Namespace, Environment: in.Environment, Key: in.Key}
 		if err := uc.validator.Validate(target, in.Format, in.Value); err != nil {
-			return nil, fmt.Errorf("%w: schema: %s", ErrInvalidFormat, err)
+			return nil, false, fmt.Errorf("%w: schema: %s", ErrInvalidFormat, err)
 		}
 	}
 	return uc.repo.PutEntry(ctx, in)
@@ -180,15 +182,17 @@ func (uc *ConfigUseCase) Rollback(ctx context.Context, namespace, environment, k
 	if comment == "" {
 		comment = fmt.Sprintf("rollback to v%d", version)
 	}
-	return uc.PutKey(ctx, PutParams{
-		Namespace:   namespace,
-		Environment: environment,
-		Key:         key,
-		Format:      rev.Format,
-		Value:       rev.Value,
-		Comment:     comment,
-		Author:      author,
+	entry, _, err := uc.PutKey(ctx, PutParams{
+		Namespace:     namespace,
+		Environment:   environment,
+		Key:           key,
+		Format:        rev.Format,
+		Value:         rev.Value,
+		Comment:       comment,
+		Author:        author,
+		ForceRevision: true,
 	})
+	return entry, err
 }
 
 // ValidateFormat 按 format 解析 value,校验语法合法性。plaintext 不校验。

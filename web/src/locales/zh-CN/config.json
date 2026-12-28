@@ -189,6 +189,7 @@
     "saveFailed": "保存失败:{{message}}",
     "secretWarning": "该项为密钥，值已脱敏显示为 {{masked}}。保存前必须输入新值；服务端会拒绝脱敏占位值。",
     "unsaved": "未保存",
+    "noChanges": "没有新内容，未生成新版本",
     "savedPushed": "已保存并下发",
     "secretHint": "值在读取与历史里脱敏为 ******",
     "commentHint": "写进这一版的历史记录",

@@ -153,7 +153,7 @@ func (s *ConfigService) PutKey(ctx context.Context, c *v1.PutKeyRequest) (*v1.Pu
 	if err := machineScopeGuard(ctx, c.Namespace, c.Environment); err != nil {
 		return nil, err
 	}
-	e, err := s.uc.PutKey(ctx, biz.PutParams{
+	e, unchanged, err := s.uc.PutKey(ctx, biz.PutParams{
 		Namespace:   c.Namespace,
 		Environment: c.Environment,
 		Key:         c.Key,
@@ -167,7 +167,7 @@ func (s *ConfigService) PutKey(ctx context.Context, c *v1.PutKeyRequest) (*v1.Pu
 	if err != nil {
 		return nil, s.toErr(err)
 	}
-	return &v1.PutKeyResponse{Entry: toPBEntry(e, false)}, nil
+	return &v1.PutKeyResponse{Entry: toPBEntry(e, false), Unchanged: unchanged}, nil
 }
 
 func (s *ConfigService) DeleteKey(ctx context.Context, c *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error) {

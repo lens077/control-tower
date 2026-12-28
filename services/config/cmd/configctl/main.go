@@ -164,10 +164,10 @@ func runPut(ctx context.Context, args []string, stdout io.Writer) error {
 	exists := current.Version > 0
 
 	if *dryRun {
-		return reportDryRun(stdout, selector, current, exists, value, resolvedFormat)
+		return reportDryRun(stdout, selector, current, exists, value, resolvedFormat, *description, *secret)
 	}
 
-	entry, err := client.Put(ctx, configadmin.PutRequest{
+	entry, unchanged, err := client.PutWithResult(ctx, configadmin.PutRequest{
 		Selector:    selector,
 		Format:      resolvedFormat,
 		Value:       value,
@@ -180,7 +180,9 @@ func runPut(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	action := "created"
-	if exists {
+	if unchanged {
+		action = "unchanged (no new version)"
+	} else if exists {
 		action = "updated"
 	}
 	fmt.Fprintf(stdout, "%s %s (format=%s version=%d bytes=%d)\n",
@@ -198,13 +200,13 @@ func runPut(ctx context.Context, args []string, stdout io.Writer) error {
 	return nil
 }
 
-func reportDryRun(stdout io.Writer, selector configadmin.Selector, current configadmin.Entry, exists bool, value string, format configv1.ConfigFormat) error {
+func reportDryRun(stdout io.Writer, selector configadmin.Selector, current configadmin.Entry, exists bool, value string, format configv1.ConfigFormat, description string, secret bool) error {
 	if !exists {
 		fmt.Fprintf(stdout, "dry-run: would create %s (format=%s bytes=%d)\n",
 			selector, configadmin.FormatName(format), len(value))
 		return nil
 	}
-	if current.Value == value && current.Format == format {
+	if current.Value == value && current.Format == format && current.Description == description && current.IsSecret == secret {
 		fmt.Fprintf(stdout, "dry-run: %s already matches at version %d; nothing to do\n", selector, current.Version)
 		return nil
 	}

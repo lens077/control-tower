@@ -17,7 +17,7 @@ import (
 	"github.com/lens077/control-tower/api/config/v1/configv1connect"
 )
 
-// fakeService 复刻 Config Center 的写入语义：同 key 重复写要涨版本号。
+// fakeService 复刻 Config Center 的写入语义：同 key 的实际变更才涨版本号。
 // CLI 的「created / updated / verified」输出全靠它来断言。
 type fakeService struct {
 	configv1connect.UnimplementedConfigServiceHandler
@@ -52,6 +52,9 @@ func (f *fakeService) PutKey(_ context.Context, request *configv1.PutKeyRequest)
 	id := entryKey(request.GetNamespace(), request.GetEnvironment(), request.GetKey())
 	version := int32(1)
 	if previous, ok := f.entries[id]; ok {
+		if previous.GetValue() == request.GetValue() && previous.GetFormat() == request.GetFormat() && previous.GetIsSecret() == request.GetIsSecret() && previous.GetDescription() == request.GetDescription() {
+			return &configv1.PutKeyResponse{Entry: previous, Unchanged: true}, nil
+		}
 		version = previous.GetVersion() + 1
 	}
 	entry := &configv1.ConfigEntry{
@@ -61,6 +64,8 @@ func (f *fakeService) PutKey(_ context.Context, request *configv1.PutKeyRequest)
 		Format:      request.GetFormat(),
 		Value:       request.GetValue(),
 		Version:     version,
+		IsSecret:    request.GetIsSecret(),
+		Description: request.GetDescription(),
 	}
 	f.entries[id] = entry
 	return &configv1.PutKeyResponse{Entry: entry}, nil
@@ -128,6 +133,16 @@ func TestPutCreatesThenUpdates(t *testing.T) {
 		t.Fatalf("comment not forwarded: %q", service.puts[0].GetComment())
 	}
 
+	stdout.Reset()
+	if err := run(context.Background(), args, &stdout, &stdout); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(stdout.String(), "unchanged (no new version)") || !strings.Contains(stdout.String(), "version=1") {
+		t.Fatalf("expected unchanged v1, got %q", stdout.String())
+	}
+	if err := os.WriteFile(file, []byte("apiVersion: 2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	stdout.Reset()
 	if err := run(context.Background(), args, &stdout, &stdout); err != nil {
 		t.Fatalf("second put: %v", err)

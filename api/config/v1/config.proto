@@ -147,7 +147,8 @@ message PutKeyRequest {
   string description = 8;
 }
 message PutKeyResponse {
-  ConfigEntry entry = 1;   // 更新后的条目(含新版本号)
+  ConfigEntry entry = 1;   // 当前条目，无变化时保留原版本号
+  bool unchanged = 2;     // 内容及属性未变化，未写历史或下发
 }
 
 message DeleteKeyRequest {

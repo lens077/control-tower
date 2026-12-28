@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/lens077/control-tower/services/config/internal/biz"
 	"github.com/lens077/control-tower/services/config/internal/data/models"
 	"go.uber.org/zap"
@@ -15,7 +14,9 @@ import (
 var _ biz.ConfigRepo = (*configRepo)(nil)
 
 type configRepo struct {
-	db      *pgxpool.Pool
+	db interface {
+		Begin(context.Context) (pgx.Tx, error)
+	}
 	queries *models.Queries
 	log     *zap.Logger
 }
@@ -127,11 +128,11 @@ func (r *configRepo) GetEntry(ctx context.Context, namespace, environment, key s
 	return toEntry(m), nil
 }
 
-// PutEntry 在单事务内 upsert 配置项(version+1)并追加一条 revision。
-func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.ConfigEntry, error) {
+// PutEntry 在同一行锁事务中判定变化，只有实际变更才追加版本和通知。
+func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.ConfigEntry, bool, error) {
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("begin tx: %w", err)
+		return nil, false, fmt.Errorf("begin tx: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
@@ -146,7 +147,15 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 	var saved models.ConfigEntry
 	switch {
 	case err == nil:
-		// 已存在 -> 版本自增并更新
+		// 在 FOR UPDATE 的锁内比较，避免并发保存同时创建重复版本。备注和操作者不是配置内容。
+		if !in.ForceRevision && existing.Value == in.Value && existing.Format == string(in.Format) &&
+			existing.IsSecret == in.IsSecret && existing.Description == in.Description {
+			if err = tx.Commit(ctx); err != nil {
+				return nil, false, fmt.Errorf("commit unchanged entry: %w", err)
+			}
+			return toEntry(existing), true, nil
+		}
+		// 已存在且发生变更 -> 版本自增并更新
 		newVersion := existing.Version + 1
 		saved, err = q.UpdateEntry(ctx, models.UpdateEntryParams{
 			ID:          existing.ID,
@@ -158,7 +167,7 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 			UpdatedBy:   in.Author,
 		})
 		if err != nil {
-			return nil, fmt.Errorf("update entry: %w", err)
+			return nil, false, fmt.Errorf("update entry: %w", err)
 		}
 	case errors.Is(err, pgx.ErrNoRows):
 		// 不存在 -> 新建(version=1)
@@ -173,10 +182,10 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 			UpdatedBy:   in.Author,
 		})
 		if err != nil {
-			return nil, fmt.Errorf("insert entry: %w", err)
+			return nil, false, fmt.Errorf("insert entry: %w", err)
 		}
 	default:
-		return nil, fmt.Errorf("lock entry: %w", err)
+		return nil, false, fmt.Errorf("lock entry: %w", err)
 	}
 
 	// 追加历史版本
@@ -188,7 +197,7 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 		Comment: in.Comment,
 		Author:  in.Author,
 	}); err != nil {
-		return nil, fmt.Errorf("insert revision: %w", err)
+		return nil, false, fmt.Errorf("insert revision: %w", err)
 	}
 
 	// 在事务内发通知:提交才投递,回滚不会误发(见 watcher.go 的 notify)
@@ -198,13 +207,13 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 		Key:         saved.Key,
 		Version:     saved.Version,
 	}); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 
 	if err = tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("commit: %w", err)
+		return nil, false, fmt.Errorf("commit: %w", err)
 	}
-	return toEntry(saved), nil
+	return toEntry(saved), false, nil
 }
 
 // DeleteEntry 删除配置项(revision 由外键级联删除)。

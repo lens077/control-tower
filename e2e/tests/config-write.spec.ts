@@ -122,6 +122,17 @@ test("配置写路径:新建 → 保存 → 再保存 → 回滚 → 删除", as
     await expect(page.getByText(KEY, { exact: false })).toBeVisible({ timeout: 30_000 });
   });
 
+  await test.step("无变化保存不生成版本", async () => {
+    await navigate(page, EDIT_URL);
+    await waitForEditorContent(page, "e2e: v1");
+    await page.getByRole("button", { name: "保存" }).click();
+    await expect(page.getByRole("status").getByText("没有新内容，未生成新版本")).toBeVisible();
+    await expect(versionChip(page)).toHaveText("v1");
+    await page.reload();
+    await expect(versionChip(page)).toHaveText("v1");
+    await waitForEditorContent(page, "e2e: v1");
+  });
+
   await test.step("二次保存产生 v2", async () => {
     await navigate(page, EDIT_URL);
     await expectSignedIn(page);

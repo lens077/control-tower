@@ -189,6 +189,7 @@
     "saveFailed": "Failed to save: {{message}}",
     "secretWarning": "This entry is a secret; its value is masked as {{masked}}. Enter a new value before saving; the server rejects the masked placeholder.",
     "unsaved": "Unsaved",
+    "noChanges": "No changes; no new version",
     "savedPushed": "Saved and pushed",
     "secretHint": "Masked as ****** in reads and history",
     "commentHint": "Recorded with this version in history",

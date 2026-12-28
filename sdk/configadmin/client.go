@@ -175,10 +175,16 @@ func (c *Client) Get(ctx context.Context, selector Selector) (Entry, error) {
 	return entryFrom(response.GetEntry()), nil
 }
 
-// Put 创建或更新 key，返回写入后的条目（含新版本号）。
+// Put 创建或更新 key，返回当前条目。无变化时保持原版本号。
 func (c *Client) Put(ctx context.Context, request PutRequest) (Entry, error) {
+	entry, _, err := c.PutWithResult(ctx, request)
+	return entry, err
+}
+
+// PutWithResult 同 Put，并返回服务端判定的 unchanged，避免基于客户端快照猜测。
+func (c *Client) PutWithResult(ctx context.Context, request PutRequest) (Entry, bool, error) {
 	if err := request.validate(); err != nil {
-		return Entry{}, err
+		return Entry{}, false, err
 	}
 	response, err := c.rpc.PutKey(newContext(c, ctx), &configv1.PutKeyRequest{
 		Namespace:   request.Namespace,
@@ -191,9 +197,9 @@ func (c *Client) Put(ctx context.Context, request PutRequest) (Entry, error) {
 		IsSecret:    request.IsSecret,
 	})
 	if err != nil {
-		return Entry{}, fmt.Errorf("put %s: %w", request.Selector, err)
+		return Entry{}, false, fmt.Errorf("put %s: %w", request.Selector, err)
 	}
-	return entryFrom(response.GetEntry()), nil
+	return entryFrom(response.GetEntry()), response.GetUnchanged(), nil
 }
 
 func (r PutRequest) validate() error {

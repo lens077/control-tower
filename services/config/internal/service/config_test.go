@@ -104,7 +104,8 @@ func TestToErr_MapsSchemaViolationToInvalidArgument(t *testing.T) {
 }
 
 type putTrackingRepo struct {
-	putCount int
+	putCount  int
+	unchanged bool
 }
 
 func (*putTrackingRepo) ListNamespaces(context.Context) ([]*biz.NamespaceInfo, error) {
@@ -119,12 +120,12 @@ func (*putTrackingRepo) GetEntry(context.Context, string, string, string) (*biz.
 	return nil, biz.ErrKeyNotFound
 }
 
-func (r *putTrackingRepo) PutEntry(_ context.Context, in biz.PutParams) (*biz.ConfigEntry, error) {
+func (r *putTrackingRepo) PutEntry(_ context.Context, in biz.PutParams) (*biz.ConfigEntry, bool, error) {
 	r.putCount++
 	return &biz.ConfigEntry{
 		Namespace: in.Namespace, Environment: in.Environment, Key: in.Key,
 		Format: in.Format, Value: in.Value, IsSecret: in.IsSecret,
-	}, nil
+	}, r.unchanged, nil
 }
 
 func (*putTrackingRepo) DeleteEntry(context.Context, string, string, string) (bool, error) {
@@ -173,4 +174,15 @@ func TestPutKeyCannotBypassMaskedPlaceholderGuardByClearingSecretFlag(t *testing
 	require.Error(t, err)
 	assert.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
 	assert.Equal(t, 0, repo.putCount)
+}
+
+func TestPutKeyReturnsUnchangedResult(t *testing.T) {
+	repo := &putTrackingRepo{unchanged: true}
+	service := &ConfigService{uc: biz.NewConfigUseCase(repo, nil, nil, zap.NewNop())}
+	resp, err := service.PutKey(context.Background(), &v1.PutKeyRequest{
+		Namespace: "product", Environment: "dev", Key: "test.txt",
+		Format: v1.ConfigFormat_CONFIG_FORMAT_PLAINTEXT, Value: "same",
+	})
+	require.NoError(t, err)
+	require.True(t, resp.GetUnchanged())
 }

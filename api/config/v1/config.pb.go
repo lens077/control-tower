@@ -1128,7 +1128,8 @@ func (x *PutKeyRequest) GetDescription() string {
 
 type PutKeyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entry         *ConfigEntry           `protobuf:"bytes,1,opt,name=entry,proto3" json:"entry,omitempty"` // 更新后的条目(含新版本号)
+	Entry         *ConfigEntry           `protobuf:"bytes,1,opt,name=entry,proto3" json:"entry,omitempty"`          // 当前条目，无变化时保留原版本号
+	Unchanged     bool                   `protobuf:"varint,2,opt,name=unchanged,proto3" json:"unchanged,omitempty"` // 内容及属性未变化，未写历史或下发
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1168,6 +1169,13 @@ func (x *PutKeyResponse) GetEntry() *ConfigEntry {
 		return x.Entry
 	}
 	return nil
+}
+
+func (x *PutKeyResponse) GetUnchanged() bool {
+	if x != nil {
+		return x.Unchanged
+	}
+	return false
 }
 
 type DeleteKeyRequest struct {
@@ -2232,9 +2240,10 @@ const file_api_config_v1_config_proto_rawDesc = "" +
 	"\x05value\x18\x05 \x01(\tR\x05value\x12\x18\n" +
 	"\acomment\x18\x06 \x01(\tR\acomment\x12\x1b\n" +
 	"\tis_secret\x18\a \x01(\bR\bisSecret\x12 \n" +
-	"\vdescription\x18\b \x01(\tR\vdescription\">\n" +
+	"\vdescription\x18\b \x01(\tR\vdescription\"\\\n" +
 	"\x0ePutKeyResponse\x12,\n" +
-	"\x05entry\x18\x01 \x01(\v2\x16.config.v1.ConfigEntryR\x05entry\"|\n" +
+	"\x05entry\x18\x01 \x01(\v2\x16.config.v1.ConfigEntryR\x05entry\x12\x1c\n" +
+	"\tunchanged\x18\x02 \x01(\bR\tunchanged\"|\n" +
 	"\x10DeleteKeyRequest\x12$\n" +
 	"\tnamespace\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
 	"\venvironment\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +

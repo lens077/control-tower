@@ -38,7 +38,7 @@ configctl put \
 行为：
 
 1. 先 `GetKey` 判断是新建还是更新，输出 `created` / `updated` 与新版本号。
-2. `PutKey` 写入；`format` 留空时按文件后缀推断（`.yaml`/`.yml`/`.toml`/`.json`），
+2. `PutKey` 写入；值、格式、密钥标记、说明都与当前条目相同时，返回 `unchanged`，不新增版本、不下发。仅修改变更备注不算配置变化；`format` 留空时按文件后缀推断（`.yaml`/`.yml`/`.toml`/`.json`），
    推不出来就报错而不是默默按 plaintext 写——那会绕过服务端的语法校验。
 3. 写完再 `GetKey` 读回比对，值对不上直接非零退出。只看 PutKey 的回执不算验证。
 

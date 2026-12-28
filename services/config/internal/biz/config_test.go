@@ -27,12 +27,12 @@ func (r *fakeConfigRepo) GetEntry(context.Context, string, string, string) (*Con
 	return nil, ErrKeyNotFound
 }
 
-func (r *fakeConfigRepo) PutEntry(_ context.Context, in PutParams) (*ConfigEntry, error) {
+func (r *fakeConfigRepo) PutEntry(_ context.Context, in PutParams) (*ConfigEntry, bool, error) {
 	r.putCount++
 	return &ConfigEntry{
 		Namespace: in.Namespace, Environment: in.Environment, Key: in.Key,
 		Format: in.Format, Value: in.Value, Version: int32(r.putCount),
-	}, nil
+	}, false, nil
 }
 
 func (r *fakeConfigRepo) DeleteEntry(context.Context, string, string, string) (bool, error) {
@@ -78,7 +78,7 @@ func TestPutKeyRejectsSchemaViolationBeforePersistence(t *testing.T) {
 	validator := &fakeContentValidator{err: errors.New("invalid configuration at /search")}
 	uc := newTestUseCase(repo, validator)
 
-	_, err := uc.PutKey(context.Background(), PutParams{
+	_, _, err := uc.PutKey(context.Background(), PutParams{
 		Namespace: "cart", Environment: "dev", Key: "bootstrap.yaml",
 		Format: FormatYAML, Value: "search: {}\n",
 	})
@@ -95,7 +95,7 @@ func TestPutKeyChecksSyntaxBeforeSchema(t *testing.T) {
 	validator := &fakeContentValidator{}
 	uc := newTestUseCase(repo, validator)
 
-	_, err := uc.PutKey(context.Background(), PutParams{
+	_, _, err := uc.PutKey(context.Background(), PutParams{
 		Namespace: "cart", Environment: "dev", Key: "bootstrap.yaml",
 		Format: FormatYAML, Value: "server: [\n",
 	})
@@ -110,13 +110,14 @@ func TestPutKeyWithoutValidatorKeepsExistingBehavior(t *testing.T) {
 	repo := &fakeConfigRepo{}
 	uc := newTestUseCase(repo, nil)
 
-	entry, err := uc.PutKey(context.Background(), PutParams{
+	entry, unchanged, err := uc.PutKey(context.Background(), PutParams{
 		Namespace: "gateway", Environment: "dev", Key: "routes.yaml",
 		Format: FormatYAML, Value: "routes: []\n",
 	})
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), entry.Version)
+	assert.False(t, unchanged)
 	assert.Equal(t, 1, repo.putCount)
 }
 
