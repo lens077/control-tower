@@ -13,6 +13,7 @@ import (
 type fakeConfigRepo struct {
 	putCount int
 	revision *ConfigRevision
+	lastPut  PutParams
 }
 
 func (r *fakeConfigRepo) ListNamespaces(context.Context) ([]*NamespaceInfo, error) {
@@ -29,6 +30,7 @@ func (r *fakeConfigRepo) GetEntry(context.Context, string, string, string) (*Con
 
 func (r *fakeConfigRepo) PutEntry(_ context.Context, in PutParams) (*ConfigEntry, bool, error) {
 	r.putCount++
+	r.lastPut = in
 	return &ConfigEntry{
 		Namespace: in.Namespace, Environment: in.Environment, Key: in.Key,
 		Format: in.Format, Value: in.Value, Version: int32(r.putCount),
@@ -138,7 +140,7 @@ func TestRollbackCannotBypassSchemaValidation(t *testing.T) {
 
 func TestRollbackPersistsSchemaValidRevision(t *testing.T) {
 	repo := &fakeConfigRepo{revision: &ConfigRevision{
-		Version: 2, Format: FormatYAML, Value: "server: {}\n",
+		EntryID: 42, Version: 2, Format: FormatYAML, Value: "server: {}\n", IsSecret: true,
 	}}
 	validator := &fakeContentValidator{}
 	uc := newTestUseCase(repo, validator)
@@ -149,4 +151,10 @@ func TestRollbackPersistsSchemaValidRevision(t *testing.T) {
 	assert.Equal(t, "server: {}\n", entry.Value)
 	assert.Equal(t, 1, validator.callCount)
 	assert.Equal(t, 1, repo.putCount)
+	assert.True(t, repo.lastPut.ForceRevision)
+	assert.Equal(t, int64(42), repo.lastPut.RollbackEntryID)
+	assert.Equal(t, "rollback to v2", repo.lastPut.Comment)
+	// Historical reads do not confer authority to overwrite current metadata.
+	assert.False(t, repo.lastPut.IsSecret)
+	assert.Empty(t, repo.lastPut.Description)
 }

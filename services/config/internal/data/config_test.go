@@ -37,6 +37,7 @@ type configTestTx struct {
 	pgx.Tx
 	existing                       models.ConfigEntry
 	writes, notifications, commits int
+	queries                        []string
 }
 
 func configEntryRow(e models.ConfigEntry) configTestRow {
@@ -44,6 +45,7 @@ func configEntryRow(e models.ConfigEntry) configTestRow {
 }
 
 func (tx *configTestTx) QueryRow(_ context.Context, sql string, args ...any) pgx.Row {
+	tx.queries = append(tx.queries, sql)
 	switch sql {
 	case models.GetEntryForUpdate:
 		if tx.existing.ID == 0 {
@@ -110,7 +112,7 @@ func TestPutEntryActualChangesStillCreateRevision(t *testing.T) {
 		{"format", func(p *biz.PutParams) { p.Format = biz.FormatPlaintext }},
 		{"secret flag", func(p *biz.PutParams) { p.IsSecret = false }},
 		{"description", func(p *biz.PutParams) { p.Description = "new description" }},
-		{"explicit rollback", func(p *biz.PutParams) { p.ForceRevision = true }},
+		{"explicit rollback", func(p *biz.PutParams) { p.ForceRevision = true; p.RollbackEntryID = existing.ID }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tx := &configTestTx{existing: existing}
@@ -141,4 +143,82 @@ func TestPutEntryNewEmptyConfigCreatesFirstRevision(t *testing.T) {
 	require.Equal(t, int32(1), entry.Version)
 	require.Equal(t, 2, tx.writes)
 	require.Equal(t, 1, tx.notifications)
+}
+
+// A rollback carries historical value/format, not a request to edit current metadata.
+// The transaction's locked row is authoritative even if metadata changed since the revision was read.
+func TestPutEntryRollbackPreservesLockedMetadata(t *testing.T) {
+	existing := models.ConfigEntry{
+		ID: 42, Namespace: "fixture", Environment: "dev", Key: "example.yaml",
+		Format: "yaml", Value: "current: true\n", Version: 3,
+		Description: "current description", IsSecret: true, UpdatedBy: "original-author",
+	}
+	tx := &configTestTx{existing: existing}
+	repo := &configRepo{db: configTxBeginner{tx: tx}}
+	entry, unchanged, err := repo.PutEntry(context.Background(), biz.PutParams{
+		Namespace: existing.Namespace, Environment: existing.Environment, Key: existing.Key,
+		Format: biz.FormatJSON, Value: "{\"historical\":true}", Comment: "rollback to v1",
+		Author: "reviewer", ForceRevision: true, RollbackEntryID: existing.ID,
+	})
+	require.NoError(t, err)
+	require.False(t, unchanged)
+	require.Equal(t, int32(4), entry.Version)
+	require.Equal(t, biz.FormatJSON, entry.Format)
+	require.Equal(t, "{\"historical\":true}", entry.Value)
+	require.True(t, entry.IsSecret)
+	require.Equal(t, existing.Description, entry.Description)
+	require.Equal(t, "reviewer", entry.UpdatedBy)
+	require.Contains(t, models.GetEntryForUpdate, "FOR UPDATE")
+	require.Equal(t, []string{models.GetEntryForUpdate, models.UpdateEntry, models.InsertRevision}, tx.queries)
+	require.Equal(t, 2, tx.writes)
+	require.Equal(t, 1, tx.notifications)
+	require.Equal(t, 1, tx.commits)
+}
+
+func TestPutEntryRollbackMissingTargetDoesNotCreateEntry(t *testing.T) {
+	tx := &configTestTx{}
+	repo := &configRepo{db: configTxBeginner{tx: tx}}
+	_, unchanged, err := repo.PutEntry(context.Background(), biz.PutParams{
+		Namespace: "fixture", Environment: "dev", Key: "gone.yaml",
+		Format: biz.FormatYAML, Value: "historical: true\n", ForceRevision: true, RollbackEntryID: 42,
+	})
+	require.ErrorIs(t, err, biz.ErrKeyNotFound)
+	require.False(t, unchanged)
+	require.Zero(t, tx.writes)
+	require.Zero(t, tx.notifications)
+	require.Zero(t, tx.commits)
+}
+
+func TestPutEntryRollbackRejectsRecreatedTarget(t *testing.T) {
+	existing := models.ConfigEntry{
+		ID: 43, Namespace: "fixture", Environment: "dev", Key: "example.yaml",
+		Format: "yaml", Value: "replacement: true\n", Version: 1,
+		Description: "replacement description", IsSecret: true,
+	}
+	tx := &configTestTx{existing: existing}
+	repo := &configRepo{db: configTxBeginner{tx: tx}}
+	_, unchanged, err := repo.PutEntry(context.Background(), biz.PutParams{
+		Namespace: existing.Namespace, Environment: existing.Environment, Key: existing.Key,
+		Format: biz.FormatYAML, Value: "historical: true\n", ForceRevision: true, RollbackEntryID: 42,
+	})
+	require.ErrorIs(t, err, biz.ErrKeyNotFound)
+	require.False(t, unchanged)
+	require.Zero(t, tx.writes)
+	require.Zero(t, tx.notifications)
+	require.Zero(t, tx.commits)
+}
+
+func TestPutEntryRollbackPreservesLockedNonSecretMetadata(t *testing.T) {
+	existing := models.ConfigEntry{ID: 42, Namespace: "fixture", Environment: "dev", Key: "example.yaml",
+		Format: "yaml", Value: "new: true\n", Version: 3, Description: "current explicit metadata", IsSecret: false}
+	tx := &configTestTx{existing: existing}
+	repo := &configRepo{db: configTxBeginner{tx: tx}}
+	entry, _, err := repo.PutEntry(context.Background(), biz.PutParams{
+		Namespace: existing.Namespace, Environment: existing.Environment, Key: existing.Key,
+		Format: biz.FormatYAML, Value: "old: true\n", ForceRevision: true, RollbackEntryID: existing.ID,
+		IsSecret: true, Description: "stale metadata",
+	})
+	require.NoError(t, err)
+	require.False(t, entry.IsSecret)
+	require.Equal(t, existing.Description, entry.Description)
 }
