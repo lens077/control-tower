@@ -186,3 +186,58 @@ func TestPutKeyReturnsUnchangedResult(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, resp.GetUnchanged())
 }
+
+// The data-layer regression verifies the locked-row metadata preservation. This
+// test independently verifies that a real Rollback RPC uses the returned flag
+// to mask the historical fixture and keeps the current description in the response.
+type rollbackResponseRepo struct {
+	putTrackingRepo
+	input   biz.PutParams
+	missing bool
+}
+
+func (r *rollbackResponseRepo) GetRevision(context.Context, string, string, string, int32) (*biz.ConfigRevision, error) {
+	return &biz.ConfigRevision{EntryID: 42, Version: 1, Format: biz.FormatYAML, Value: "historical: synthetic-fixture\n", IsSecret: true}, nil
+}
+
+func (r *rollbackResponseRepo) PutEntry(_ context.Context, in biz.PutParams) (*biz.ConfigEntry, bool, error) {
+	r.input = in
+	if r.missing {
+		return nil, false, biz.ErrKeyNotFound
+	}
+	return &biz.ConfigEntry{
+		ID: 42, Namespace: in.Namespace, Environment: in.Environment, Key: in.Key,
+		Format: in.Format, Value: in.Value, Version: 4, IsSecret: true, Description: "current description",
+	}, false, nil
+}
+
+func TestRollbackResponseMasksPreservedSecret(t *testing.T) {
+	repo := &rollbackResponseRepo{}
+	service := &ConfigService{uc: biz.NewConfigUseCase(repo, nil, nil, zap.NewNop())}
+	server := connect.NewServer()
+	configv1connect.RegisterConfigServiceHandler(server, service)
+	client := configv1connect.NewConfigServiceClient(connect.NewClient(connectinprocess.New(server)))
+	response, err := client.Rollback(context.Background(), &v1.RollbackRequest{
+		Namespace: "fixture", Environment: "dev", Key: "example.yaml", Version: 1,
+	})
+	require.NoError(t, err)
+	require.NotNil(t, response.Entry)
+	assert.True(t, response.Entry.IsSecret)
+	assert.Equal(t, maskedValue, response.Entry.Value)
+	assert.Equal(t, "current description", response.Entry.Description)
+	assert.Equal(t, int32(4), response.Entry.Version)
+	assert.True(t, repo.input.ForceRevision)
+	assert.Equal(t, int64(42), repo.input.RollbackEntryID)
+	assert.Equal(t, "historical: synthetic-fixture\n", repo.input.Value)
+}
+
+func TestRollbackMissingLockedEntryMapsToNotFound(t *testing.T) {
+	repo := &rollbackResponseRepo{missing: true}
+	service := &ConfigService{uc: biz.NewConfigUseCase(repo, nil, nil, zap.NewNop())}
+	response, err := service.Rollback(context.Background(), &v1.RollbackRequest{
+		Namespace: "fixture", Environment: "dev", Key: "example.yaml", Version: 1,
+	})
+	require.Error(t, err)
+	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
+	assert.Nil(t, response)
+}

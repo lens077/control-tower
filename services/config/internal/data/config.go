@@ -147,6 +147,15 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 	var saved models.ConfigEntry
 	switch {
 	case err == nil:
+		if in.ForceRevision {
+			// 回滚只恢复历史内容和格式。当前元数据以已加锁的条目为准，
+			// 即使读取历史版本后另一次保存修改了元数据，也不能覆盖回旧值。
+			if in.RollbackEntryID != existing.ID {
+				return nil, false, biz.ErrKeyNotFound
+			}
+			in.IsSecret = existing.IsSecret
+			in.Description = existing.Description
+		}
 		// 在 FOR UPDATE 的锁内比较，避免并发保存同时创建重复版本。备注和操作者不是配置内容。
 		if !in.ForceRevision && existing.Value == in.Value && existing.Format == string(in.Format) &&
 			existing.IsSecret == in.IsSecret && existing.Description == in.Description {
@@ -170,6 +179,9 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 			return nil, false, fmt.Errorf("update entry: %w", err)
 		}
 	case errors.Is(err, pgx.ErrNoRows):
+		if in.ForceRevision {
+			return nil, false, biz.ErrKeyNotFound
+		}
 		// 不存在 -> 新建(version=1)
 		saved, err = q.InsertEntry(ctx, models.InsertEntryParams{
 			Namespace:   in.Namespace,
