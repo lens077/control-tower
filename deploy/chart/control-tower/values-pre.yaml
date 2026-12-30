@@ -11,7 +11,10 @@ config:
     dnsNames: [config.dev.test, config-api.dev.test]
 configWeb:
   image:
-    tag: 0.4.3
+    # 固定 digest：TCR 个人版后端 COS blob 重定向可能返回 http://，被 containerd 2.3.9
+    # destination policy 拒绝；固定 digest 后集群内 Spegel P2P 可直接命中，无需回源。
+    # 与现役 0.4.3 缓存镜像一致（sha256:d5d8de95…），CI 发布回写 tag 时需同步更新 digest。
+    tag: 0.4.3@sha256:d5d8de95497bbab095863b32a62cf5042bde3b0f6b18f8fece824d8fc16b78d0
   apiUrl: https://config-api.apikv.com
 gateway:
   image:
