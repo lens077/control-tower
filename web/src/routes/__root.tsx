@@ -30,7 +30,7 @@ const NAV: Array<{ to: "/" | "/connections" | "/tokens" | "/system"; key: string
 
 /** 「配置」这一组包含浏览、编辑、历史三条路由,导航高亮按组算。 */
 function navActive(to: string, pathname: string): boolean {
-  if (to === "/") return pathname === "/" || pathname.startsWith("/edit") || pathname.startsWith("/history");
+  if (to === "/") return pathname === "/" || pathname.startsWith("/edit") || pathname.startsWith("/history") || pathname.startsWith("/recycle-bin");
   return pathname.startsWith(to);
 }
 

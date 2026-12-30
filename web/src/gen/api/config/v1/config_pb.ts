@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file api/config/v1/config.proto.
  */
 export const file_api_config_v1_config: GenFile = /*@__PURE__*/
-  fileDesc("ChphcGkvY29uZmlnL3YxL2NvbmZpZy5wcm90bxIJY29uZmlnLnYxIrMCCgtDb25maWdFbnRyeRIKCgJpZBgBIAEoAxIRCgluYW1lc3BhY2UYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkSCwoDa2V5GAQgASgJEicKBmZvcm1hdBgFIAEoDjIXLmNvbmZpZy52MS5Db25maWdGb3JtYXQSDQoFdmFsdWUYBiABKAkSDwoHdmVyc2lvbhgHIAEoBRIRCglpc19zZWNyZXQYCCABKAgSEwoLZGVzY3JpcHRpb24YCSABKAkSEgoKdXBkYXRlZF9ieRgKIAEoCRIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLIAQoOQ29uZmlnUmV2aXNpb24SCgoCaWQYASABKAMSEAoIZW50cnlfaWQYAiABKAMSDwoHdmVyc2lvbhgDIAEoBRInCgZmb3JtYXQYBCABKA4yFy5jb25maWcudjEuQ29uZmlnRm9ybWF0Eg0KBXZhbHVlGAUgASgJEg8KB2NvbW1lbnQYBiABKAkSDgoGYXV0aG9yGAcgASgJEi4KCmNyZWF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIksKDU5hbWVzcGFjZUluZm8SEQoJbmFtZXNwYWNlGAEgASgJEhQKDGVudmlyb25tZW50cxgCIAMoCRIRCglrZXlfY291bnQYAyABKAUiQwoMQ29uZmlnVGFyZ2V0EhEKCW5hbWVzcGFjZRgBIAEoCRITCgtlbnZpcm9ubWVudBgCIAEoCRILCgNrZXkYAyABKAkigAMKEENsaWVudENvbm5lY3Rpb24SEwoLY2xpZW50X25hbWUYASABKAkSFwoPY2xpZW50X2luc3RhbmNlGAIgASgJEhYKDmNsaWVudF92ZXJzaW9uGAMgASgJEigKB3RhcmdldHMYBCADKAsyFy5jb25maWcudjEuQ29uZmlnVGFyZ2V0EhAKCHdhdGNoaW5nGAUgASgIEjAKDGNvbm5lY3RlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF9yZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCg1sYXN0X3dhdGNoX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCg9kaXNjb25uZWN0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh4KFmxhc3RfZGlzY29ubmVjdF9yZWFzb24YCiABKAkiHgocTGlzdENsaWVudENvbm5lY3Rpb25zUmVxdWVzdCJRCh1MaXN0Q2xpZW50Q29ubmVjdGlvbnNSZXNwb25zZRIwCgtjb25uZWN0aW9ucxgBIAMoCzIbLmNvbmZpZy52MS5DbGllbnRDb25uZWN0aW9uIhcKFUxpc3ROYW1lc3BhY2VzUmVxdWVzdCJGChZMaXN0TmFtZXNwYWNlc1Jlc3BvbnNlEiwKCm5hbWVzcGFjZXMYASADKAsyGC5jb25maWcudjEuTmFtZXNwYWNlSW5mbyJdCg9MaXN0S2V5c1JlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARISCgprZXlfcHJlZml4GAMgASgJIjsKEExpc3RLZXlzUmVzcG9uc2USJwoHZW50cmllcxgBIAMoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeSJcCg1HZXRLZXlSZXF1ZXN0EhkKCW5hbWVzcGFjZRgBIAEoCUIGukgDyAEBEhsKC2Vudmlyb25tZW50GAIgASgJQga6SAPIAQESEwoDa2V5GAMgASgJQga6SAPIAQEiNwoOR2V0S2V5UmVzcG9uc2USJQoFZW50cnkYASABKAsyFi5jb25maWcudjEuQ29uZmlnRW50cnki1wEKDVB1dEtleVJlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBARIxCgZmb3JtYXQYBCABKA4yFy5jb25maWcudjEuQ29uZmlnRm9ybWF0Qgi6SAWCAQIQARINCgV2YWx1ZRgFIAEoCRIPCgdjb21tZW50GAYgASgJEhEKCWlzX3NlY3JldBgHIAEoCBITCgtkZXNjcmlwdGlvbhgIIAEoCSJKCg5QdXRLZXlSZXNwb25zZRIlCgVlbnRyeRgBIAEoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeRIRCgl1bmNoYW5nZWQYAiABKAgiXwoQRGVsZXRlS2V5UmVxdWVzdBIZCgluYW1lc3BhY2UYASABKAlCBrpIA8gBARIbCgtlbnZpcm9ubWVudBgCIAEoCUIGukgDyAEBEhMKA2tleRgDIAEoCUIGukgDyAEBIiQKEURlbGV0ZUtleVJlc3BvbnNlEg8KB2RlbGV0ZWQYASABKAgiYwoUTGlzdFJldmlzaW9uc1JlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBASJFChVMaXN0UmV2aXNpb25zUmVzcG9uc2USLAoJcmV2aXNpb25zGAEgAygLMhkuY29uZmlnLnYxLkNvbmZpZ1JldmlzaW9uInsKEkdldFJldmlzaW9uUmVxdWVzdBIZCgluYW1lc3BhY2UYASABKAlCBrpIA8gBARIbCgtlbnZpcm9ubWVudBgCIAEoCUIGukgDyAEBEhMKA2tleRgDIAEoCUIGukgDyAEBEhgKB3ZlcnNpb24YBCABKAVCB7pIBBoCKAEiQgoTR2V0UmV2aXNpb25SZXNwb25zZRIrCghyZXZpc2lvbhgBIAEoCzIZLmNvbmZpZy52MS5Db25maWdSZXZpc2lvbiKJAQoPUm9sbGJhY2tSZXF1ZXN0EhkKCW5hbWVzcGFjZRgBIAEoCUIGukgDyAEBEhsKC2Vudmlyb25tZW50GAIgASgJQga6SAPIAQESEwoDa2V5GAMgASgJQga6SAPIAQESGAoHdmVyc2lvbhgEIAEoBUIHukgEGgIoARIPCgdjb21tZW50GAUgASgJIjkKEFJvbGxiYWNrUmVzcG9uc2USJQoFZW50cnkYASABKAsyFi5jb25maWcudjEuQ29uZmlnRW50cnkiWAoQV2F0Y2hLZXlzUmVxdWVzdBIZCgluYW1lc3BhY2UYASABKAlCBrpIA8gBARIbCgtlbnZpcm9ubWVudBgCIAEoCUIGukgDyAEBEgwKBGtleXMYAyADKAkiYwoRV2F0Y2hLZXlzUmVzcG9uc2USJwoEdHlwZRgBIAEoDjIZLmNvbmZpZy52MS5XYXRjaEV2ZW50VHlwZRIlCgVlbnRyeRgCIAEoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeSLCAgoQTWFjaGluZVRva2VuTWV0YRIKCgJpZBgBIAEoCRIUCgxzZXJ2aWNlX25hbWUYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkSGgoSYWxsb3dlZF9uYW1lc3BhY2VzGAQgAygJEgwKBG5vdGUYBSABKAkSEAoIZGlzYWJsZWQYBiABKAgSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF91c2VkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgRyb2xlGAogASgOMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlblJvbGUiVwoYTGlzdE1hY2hpbmVUb2tlbnNSZXF1ZXN0Eh0KDHNlcnZpY2VfbmFtZRgBIAEoCUIHukgEcgIYQBIcCgtlbnZpcm9ubWVudBgCIAEoCUIHukgEcgIYICJIChlMaXN0TWFjaGluZVRva2Vuc1Jlc3BvbnNlEisKBnRva2VucxgBIAMoCzIbLmNvbmZpZy52MS5NYWNoaW5lVG9rZW5NZXRhIvIBChhJc3N1ZU1hY2hpbmVUb2tlblJlcXVlc3QSMgoMc2VydmljZV9uYW1lGAEgASgJQhy6SBlyFxABGEAyEV5bYS16XVthLXowLTktXSokEjEKC2Vudmlyb25tZW50GAIgASgJQhy6SBlyFxABGCAyEV5bYS16XVthLXowLTktXSokEiwKEmFsbG93ZWRfbmFtZXNwYWNlcxgDIAMoCUIQukgNkgEKEBAiBnIEEAEYQBIWCgRub3RlGAQgASgJQgi6SAVyAxiAAhIpCgRyb2xlGAUgASgOMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlblJvbGUiVQoZSXNzdWVNYWNoaW5lVG9rZW5SZXNwb25zZRINCgV0b2tlbhgBIAEoCRIpCgRtZXRhGAIgASgLMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlbk1ldGEiMQoZUmV2b2tlTWFjaGluZVRva2VuUmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiHAoaUmV2b2tlTWFjaGluZVRva2VuUmVzcG9uc2UqkgEKDENvbmZpZ0Zvcm1hdBIdChlDT05GSUdfRk9STUFUX1VOU1BFQ0lGSUVEEAASFgoSQ09ORklHX0ZPUk1BVF9ZQU1MEAESFgoSQ09ORklHX0ZPUk1BVF9UT01MEAISFgoSQ09ORklHX0ZPUk1BVF9KU09OEAMSGwoXQ09ORklHX0ZPUk1BVF9QTEFJTlRFWFQQBCqoAQoOV2F0Y2hFdmVudFR5cGUSIAocV0FUQ0hfRVZFTlRfVFlQRV9VTlNQRUNJRklFRBAAEh0KGVdBVENIX0VWRU5UX1RZUEVfU05BUFNIT1QQARIYChRXQVRDSF9FVkVOVF9UWVBFX1BVVBACEhsKF1dBVENIX0VWRU5UX1RZUEVfREVMRVRFEAMSHgoaV0FUQ0hfRVZFTlRfVFlQRV9IRUFSVEJFQVQQBCp3ChBNYWNoaW5lVG9rZW5Sb2xlEiIKHk1BQ0hJTkVfVE9LRU5fUk9MRV9VTlNQRUNJRklFRBAAEh4KGk1BQ0hJTkVfVE9LRU5fUk9MRV9TRVJWSUNFEAESHwobTUFDSElORV9UT0tFTl9ST0xFX09QRVJBVE9SEAIyywgKDUNvbmZpZ1NlcnZpY2USbAoVTGlzdENsaWVudENvbm5lY3Rpb25zEicuY29uZmlnLnYxLkxpc3RDbGllbnRDb25uZWN0aW9uc1JlcXVlc3QaKC5jb25maWcudjEuTGlzdENsaWVudENvbm5lY3Rpb25zUmVzcG9uc2UiABJXCg5MaXN0TmFtZXNwYWNlcxIgLmNvbmZpZy52MS5MaXN0TmFtZXNwYWNlc1JlcXVlc3QaIS5jb25maWcudjEuTGlzdE5hbWVzcGFjZXNSZXNwb25zZSIAEkUKCExpc3RLZXlzEhouY29uZmlnLnYxLkxpc3RLZXlzUmVxdWVzdBobLmNvbmZpZy52MS5MaXN0S2V5c1Jlc3BvbnNlIgASPwoGR2V0S2V5EhguY29uZmlnLnYxLkdldEtleVJlcXVlc3QaGS5jb25maWcudjEuR2V0S2V5UmVzcG9uc2UiABI/CgZQdXRLZXkSGC5jb25maWcudjEuUHV0S2V5UmVxdWVzdBoZLmNvbmZpZy52MS5QdXRLZXlSZXNwb25zZSIAEkgKCURlbGV0ZUtleRIbLmNvbmZpZy52MS5EZWxldGVLZXlSZXF1ZXN0GhwuY29uZmlnLnYxLkRlbGV0ZUtleVJlc3BvbnNlIgASVAoNTGlzdFJldmlzaW9ucxIfLmNvbmZpZy52MS5MaXN0UmV2aXNpb25zUmVxdWVzdBogLmNvbmZpZy52MS5MaXN0UmV2aXNpb25zUmVzcG9uc2UiABJOCgtHZXRSZXZpc2lvbhIdLmNvbmZpZy52MS5HZXRSZXZpc2lvblJlcXVlc3QaHi5jb25maWcudjEuR2V0UmV2aXNpb25SZXNwb25zZSIAEkUKCFJvbGxiYWNrEhouY29uZmlnLnYxLlJvbGxiYWNrUmVxdWVzdBobLmNvbmZpZy52MS5Sb2xsYmFja1Jlc3BvbnNlIgASSgoJV2F0Y2hLZXlzEhsuY29uZmlnLnYxLldhdGNoS2V5c1JlcXVlc3QaHC5jb25maWcudjEuV2F0Y2hLZXlzUmVzcG9uc2UiADABEmAKEUxpc3RNYWNoaW5lVG9rZW5zEiMuY29uZmlnLnYxLkxpc3RNYWNoaW5lVG9rZW5zUmVxdWVzdBokLmNvbmZpZy52MS5MaXN0TWFjaGluZVRva2Vuc1Jlc3BvbnNlIgASYAoRSXNzdWVNYWNoaW5lVG9rZW4SIy5jb25maWcudjEuSXNzdWVNYWNoaW5lVG9rZW5SZXF1ZXN0GiQuY29uZmlnLnYxLklzc3VlTWFjaGluZVRva2VuUmVzcG9uc2UiABJjChJSZXZva2VNYWNoaW5lVG9rZW4SJC5jb25maWcudjEuUmV2b2tlTWFjaGluZVRva2VuUmVxdWVzdBolLmNvbmZpZy52MS5SZXZva2VNYWNoaW5lVG9rZW5SZXNwb25zZSIAQpoBCg1jb20uY29uZmlnLnYxQgtDb25maWdQcm90b1ABWjdnaXRodWIuY29tL2xlbnMwNzcvY29udHJvbC10b3dlci9hcGkvY29uZmlnL3YxO2NvbmZpZ3YxogIDQ1hYqgIJQ29uZmlnLlYxygIJQ29uZmlnXFYx4gIVQ29uZmlnXFYxXEdQQk1ldGFkYXRh6gIKQ29uZmlnOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_third_party_validate_validate]);
+  fileDesc("ChphcGkvY29uZmlnL3YxL2NvbmZpZy5wcm90bxIJY29uZmlnLnYxIrMCCgtDb25maWdFbnRyeRIKCgJpZBgBIAEoAxIRCgluYW1lc3BhY2UYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkSCwoDa2V5GAQgASgJEicKBmZvcm1hdBgFIAEoDjIXLmNvbmZpZy52MS5Db25maWdGb3JtYXQSDQoFdmFsdWUYBiABKAkSDwoHdmVyc2lvbhgHIAEoBRIRCglpc19zZWNyZXQYCCABKAgSEwoLZGVzY3JpcHRpb24YCSABKAkSEgoKdXBkYXRlZF9ieRgKIAEoCRIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLIAQoOQ29uZmlnUmV2aXNpb24SCgoCaWQYASABKAMSEAoIZW50cnlfaWQYAiABKAMSDwoHdmVyc2lvbhgDIAEoBRInCgZmb3JtYXQYBCABKA4yFy5jb25maWcudjEuQ29uZmlnRm9ybWF0Eg0KBXZhbHVlGAUgASgJEg8KB2NvbW1lbnQYBiABKAkSDgoGYXV0aG9yGAcgASgJEi4KCmNyZWF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIksKDU5hbWVzcGFjZUluZm8SEQoJbmFtZXNwYWNlGAEgASgJEhQKDGVudmlyb25tZW50cxgCIAMoCRIRCglrZXlfY291bnQYAyABKAUiQwoMQ29uZmlnVGFyZ2V0EhEKCW5hbWVzcGFjZRgBIAEoCRITCgtlbnZpcm9ubWVudBgCIAEoCRILCgNrZXkYAyABKAkigAMKEENsaWVudENvbm5lY3Rpb24SEwoLY2xpZW50X25hbWUYASABKAkSFwoPY2xpZW50X2luc3RhbmNlGAIgASgJEhYKDmNsaWVudF92ZXJzaW9uGAMgASgJEigKB3RhcmdldHMYBCADKAsyFy5jb25maWcudjEuQ29uZmlnVGFyZ2V0EhAKCHdhdGNoaW5nGAUgASgIEjAKDGNvbm5lY3RlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF9yZWFkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIxCg1sYXN0X3dhdGNoX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCg9kaXNjb25uZWN0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh4KFmxhc3RfZGlzY29ubmVjdF9yZWFzb24YCiABKAkiHgocTGlzdENsaWVudENvbm5lY3Rpb25zUmVxdWVzdCJRCh1MaXN0Q2xpZW50Q29ubmVjdGlvbnNSZXNwb25zZRIwCgtjb25uZWN0aW9ucxgBIAMoCzIbLmNvbmZpZy52MS5DbGllbnRDb25uZWN0aW9uIhcKFUxpc3ROYW1lc3BhY2VzUmVxdWVzdCJGChZMaXN0TmFtZXNwYWNlc1Jlc3BvbnNlEiwKCm5hbWVzcGFjZXMYASADKAsyGC5jb25maWcudjEuTmFtZXNwYWNlSW5mbyJdCg9MaXN0S2V5c1JlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARISCgprZXlfcHJlZml4GAMgASgJIjsKEExpc3RLZXlzUmVzcG9uc2USJwoHZW50cmllcxgBIAMoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeSJcCg1HZXRLZXlSZXF1ZXN0EhkKCW5hbWVzcGFjZRgBIAEoCUIGukgDyAEBEhsKC2Vudmlyb25tZW50GAIgASgJQga6SAPIAQESEwoDa2V5GAMgASgJQga6SAPIAQEiNwoOR2V0S2V5UmVzcG9uc2USJQoFZW50cnkYASABKAsyFi5jb25maWcudjEuQ29uZmlnRW50cnki1wEKDVB1dEtleVJlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBARIxCgZmb3JtYXQYBCABKA4yFy5jb25maWcudjEuQ29uZmlnRm9ybWF0Qgi6SAWCAQIQARINCgV2YWx1ZRgFIAEoCRIPCgdjb21tZW50GAYgASgJEhEKCWlzX3NlY3JldBgHIAEoCBITCgtkZXNjcmlwdGlvbhgIIAEoCSJKCg5QdXRLZXlSZXNwb25zZRIlCgVlbnRyeRgBIAEoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeRIRCgl1bmNoYW5nZWQYAiABKAgipgEKEERlbGV0ZUtleVJlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBARIiChFleHBlY3RlZF9lbnRyeV9pZBgEIAEoA0IHukgEIgIoABIhChBleHBlY3RlZF92ZXJzaW9uGAUgASgFQge6SAQaAigAIk0KEURlbGV0ZUtleVJlc3BvbnNlEg8KB2RlbGV0ZWQYASABKAgSJwoIcmVjeWNsZWQYAiABKAsyFS5jb25maWcudjEuRGVsZXRlZEtleSKnAQoRUmVjeWNsZUtleVJlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBARIiChFleHBlY3RlZF9lbnRyeV9pZBgEIAEoA0IHukgEIgIgABIhChBleHBlY3RlZF92ZXJzaW9uGAUgASgFQge6SAQaAiAAIj0KElJlY3ljbGVLZXlSZXNwb25zZRInCghyZWN5Y2xlZBgBIAEoCzIVLmNvbmZpZy52MS5EZWxldGVkS2V5Ir8CCgpEZWxldGVkS2V5EhMKC2RlbGV0aW9uX2lkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgDEhEKCW5hbWVzcGFjZRgDIAEoCRITCgtlbnZpcm9ubWVudBgEIAEoCRILCgNrZXkYBSABKAkSDwoHdmVyc2lvbhgGIAEoBRIRCglpc19zZWNyZXQYByABKAgSEwoLZGVzY3JpcHRpb24YCCABKAkSEgoKZGVsZXRlZF9ieRgJIAEoCRIuCgpkZWxldGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1oaXN0b3J5X2NvdW50GAwgASgFEhEKCWNvbmZsaWN0cxgNIAEoCCIYChZMaXN0RGVsZXRlZEtleXNSZXF1ZXN0IkEKF0xpc3REZWxldGVkS2V5c1Jlc3BvbnNlEiYKB2VudHJpZXMYASADKAsyFS5jb25maWcudjEuRGVsZXRlZEtleSKEAQoYUmVzdG9yZURlbGV0ZWRLZXlSZXF1ZXN0EhsKC2RlbGV0aW9uX2lkGAEgASgJQga6SAPIAQESGQoJbmFtZXNwYWNlGAIgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAyABKAlCBrpIA8gBARITCgNrZXkYBCABKAlCBrpIA8gBASJCChlSZXN0b3JlRGVsZXRlZEtleVJlc3BvbnNlEiUKBWVudHJ5GAEgASgLMhYuY29uZmlnLnYxLkNvbmZpZ0VudHJ5IoIBChZQdXJnZURlbGV0ZWRLZXlSZXF1ZXN0EhsKC2RlbGV0aW9uX2lkGAEgASgJQga6SAPIAQESGQoJbmFtZXNwYWNlGAIgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAyABKAlCBrpIA8gBARITCgNrZXkYBCABKAlCBrpIA8gBASIpChdQdXJnZURlbGV0ZWRLZXlSZXNwb25zZRIOCgZwdXJnZWQYASABKAgiYwoUTGlzdFJldmlzaW9uc1JlcXVlc3QSGQoJbmFtZXNwYWNlGAEgASgJQga6SAPIAQESGwoLZW52aXJvbm1lbnQYAiABKAlCBrpIA8gBARITCgNrZXkYAyABKAlCBrpIA8gBASJFChVMaXN0UmV2aXNpb25zUmVzcG9uc2USLAoJcmV2aXNpb25zGAEgAygLMhkuY29uZmlnLnYxLkNvbmZpZ1JldmlzaW9uInsKEkdldFJldmlzaW9uUmVxdWVzdBIZCgluYW1lc3BhY2UYASABKAlCBrpIA8gBARIbCgtlbnZpcm9ubWVudBgCIAEoCUIGukgDyAEBEhMKA2tleRgDIAEoCUIGukgDyAEBEhgKB3ZlcnNpb24YBCABKAVCB7pIBBoCKAEiQgoTR2V0UmV2aXNpb25SZXNwb25zZRIrCghyZXZpc2lvbhgBIAEoCzIZLmNvbmZpZy52MS5Db25maWdSZXZpc2lvbiKJAQoPUm9sbGJhY2tSZXF1ZXN0EhkKCW5hbWVzcGFjZRgBIAEoCUIGukgDyAEBEhsKC2Vudmlyb25tZW50GAIgASgJQga6SAPIAQESEwoDa2V5GAMgASgJQga6SAPIAQESGAoHdmVyc2lvbhgEIAEoBUIHukgEGgIoARIPCgdjb21tZW50GAUgASgJIjkKEFJvbGxiYWNrUmVzcG9uc2USJQoFZW50cnkYASABKAsyFi5jb25maWcudjEuQ29uZmlnRW50cnkiWAoQV2F0Y2hLZXlzUmVxdWVzdBIZCgluYW1lc3BhY2UYASABKAlCBrpIA8gBARIbCgtlbnZpcm9ubWVudBgCIAEoCUIGukgDyAEBEgwKBGtleXMYAyADKAkiYwoRV2F0Y2hLZXlzUmVzcG9uc2USJwoEdHlwZRgBIAEoDjIZLmNvbmZpZy52MS5XYXRjaEV2ZW50VHlwZRIlCgVlbnRyeRgCIAEoCzIWLmNvbmZpZy52MS5Db25maWdFbnRyeSLCAgoQTWFjaGluZVRva2VuTWV0YRIKCgJpZBgBIAEoCRIUCgxzZXJ2aWNlX25hbWUYAiABKAkSEwoLZW52aXJvbm1lbnQYAyABKAkSGgoSYWxsb3dlZF9uYW1lc3BhY2VzGAQgAygJEgwKBG5vdGUYBSABKAkSEAoIZGlzYWJsZWQYBiABKAgSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKcmV2b2tlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMbGFzdF91c2VkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgRyb2xlGAogASgOMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlblJvbGUiVwoYTGlzdE1hY2hpbmVUb2tlbnNSZXF1ZXN0Eh0KDHNlcnZpY2VfbmFtZRgBIAEoCUIHukgEcgIYQBIcCgtlbnZpcm9ubWVudBgCIAEoCUIHukgEcgIYICJIChlMaXN0TWFjaGluZVRva2Vuc1Jlc3BvbnNlEisKBnRva2VucxgBIAMoCzIbLmNvbmZpZy52MS5NYWNoaW5lVG9rZW5NZXRhIvIBChhJc3N1ZU1hY2hpbmVUb2tlblJlcXVlc3QSMgoMc2VydmljZV9uYW1lGAEgASgJQhy6SBlyFxABGEAyEV5bYS16XVthLXowLTktXSokEjEKC2Vudmlyb25tZW50GAIgASgJQhy6SBlyFxABGCAyEV5bYS16XVthLXowLTktXSokEiwKEmFsbG93ZWRfbmFtZXNwYWNlcxgDIAMoCUIQukgNkgEKEBAiBnIEEAEYQBIWCgRub3RlGAQgASgJQgi6SAVyAxiAAhIpCgRyb2xlGAUgASgOMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlblJvbGUiVQoZSXNzdWVNYWNoaW5lVG9rZW5SZXNwb25zZRINCgV0b2tlbhgBIAEoCRIpCgRtZXRhGAIgASgLMhsuY29uZmlnLnYxLk1hY2hpbmVUb2tlbk1ldGEiMQoZUmV2b2tlTWFjaGluZVRva2VuUmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQEiHAoaUmV2b2tlTWFjaGluZVRva2VuUmVzcG9uc2UqkgEKDENvbmZpZ0Zvcm1hdBIdChlDT05GSUdfRk9STUFUX1VOU1BFQ0lGSUVEEAASFgoSQ09ORklHX0ZPUk1BVF9ZQU1MEAESFgoSQ09ORklHX0ZPUk1BVF9UT01MEAISFgoSQ09ORklHX0ZPUk1BVF9KU09OEAMSGwoXQ09ORklHX0ZPUk1BVF9QTEFJTlRFWFQQBCqoAQoOV2F0Y2hFdmVudFR5cGUSIAocV0FUQ0hfRVZFTlRfVFlQRV9VTlNQRUNJRklFRBAAEh0KGVdBVENIX0VWRU5UX1RZUEVfU05BUFNIT1QQARIYChRXQVRDSF9FVkVOVF9UWVBFX1BVVBACEhsKF1dBVENIX0VWRU5UX1RZUEVfREVMRVRFEAMSHgoaV0FUQ0hfRVZFTlRfVFlQRV9IRUFSVEJFQVQQBCp3ChBNYWNoaW5lVG9rZW5Sb2xlEiIKHk1BQ0hJTkVfVE9LRU5fUk9MRV9VTlNQRUNJRklFRBAAEh4KGk1BQ0hJTkVfVE9LRU5fUk9MRV9TRVJWSUNFEAESHwobTUFDSElORV9UT0tFTl9ST0xFX09QRVJBVE9SEAIysgsKDUNvbmZpZ1NlcnZpY2USbAoVTGlzdENsaWVudENvbm5lY3Rpb25zEicuY29uZmlnLnYxLkxpc3RDbGllbnRDb25uZWN0aW9uc1JlcXVlc3QaKC5jb25maWcudjEuTGlzdENsaWVudENvbm5lY3Rpb25zUmVzcG9uc2UiABJXCg5MaXN0TmFtZXNwYWNlcxIgLmNvbmZpZy52MS5MaXN0TmFtZXNwYWNlc1JlcXVlc3QaIS5jb25maWcudjEuTGlzdE5hbWVzcGFjZXNSZXNwb25zZSIAEkUKCExpc3RLZXlzEhouY29uZmlnLnYxLkxpc3RLZXlzUmVxdWVzdBobLmNvbmZpZy52MS5MaXN0S2V5c1Jlc3BvbnNlIgASPwoGR2V0S2V5EhguY29uZmlnLnYxLkdldEtleVJlcXVlc3QaGS5jb25maWcudjEuR2V0S2V5UmVzcG9uc2UiABI/CgZQdXRLZXkSGC5jb25maWcudjEuUHV0S2V5UmVxdWVzdBoZLmNvbmZpZy52MS5QdXRLZXlSZXNwb25zZSIAEkgKCURlbGV0ZUtleRIbLmNvbmZpZy52MS5EZWxldGVLZXlSZXF1ZXN0GhwuY29uZmlnLnYxLkRlbGV0ZUtleVJlc3BvbnNlIgASSwoKUmVjeWNsZUtleRIcLmNvbmZpZy52MS5SZWN5Y2xlS2V5UmVxdWVzdBodLmNvbmZpZy52MS5SZWN5Y2xlS2V5UmVzcG9uc2UiABJaCg9MaXN0RGVsZXRlZEtleXMSIS5jb25maWcudjEuTGlzdERlbGV0ZWRLZXlzUmVxdWVzdBoiLmNvbmZpZy52MS5MaXN0RGVsZXRlZEtleXNSZXNwb25zZSIAEmAKEVJlc3RvcmVEZWxldGVkS2V5EiMuY29uZmlnLnYxLlJlc3RvcmVEZWxldGVkS2V5UmVxdWVzdBokLmNvbmZpZy52MS5SZXN0b3JlRGVsZXRlZEtleVJlc3BvbnNlIgASWgoPUHVyZ2VEZWxldGVkS2V5EiEuY29uZmlnLnYxLlB1cmdlRGVsZXRlZEtleVJlcXVlc3QaIi5jb25maWcudjEuUHVyZ2VEZWxldGVkS2V5UmVzcG9uc2UiABJUCg1MaXN0UmV2aXNpb25zEh8uY29uZmlnLnYxLkxpc3RSZXZpc2lvbnNSZXF1ZXN0GiAuY29uZmlnLnYxLkxpc3RSZXZpc2lvbnNSZXNwb25zZSIAEk4KC0dldFJldmlzaW9uEh0uY29uZmlnLnYxLkdldFJldmlzaW9uUmVxdWVzdBoeLmNvbmZpZy52MS5HZXRSZXZpc2lvblJlc3BvbnNlIgASRQoIUm9sbGJhY2sSGi5jb25maWcudjEuUm9sbGJhY2tSZXF1ZXN0GhsuY29uZmlnLnYxLlJvbGxiYWNrUmVzcG9uc2UiABJKCglXYXRjaEtleXMSGy5jb25maWcudjEuV2F0Y2hLZXlzUmVxdWVzdBocLmNvbmZpZy52MS5XYXRjaEtleXNSZXNwb25zZSIAMAESYAoRTGlzdE1hY2hpbmVUb2tlbnMSIy5jb25maWcudjEuTGlzdE1hY2hpbmVUb2tlbnNSZXF1ZXN0GiQuY29uZmlnLnYxLkxpc3RNYWNoaW5lVG9rZW5zUmVzcG9uc2UiABJgChFJc3N1ZU1hY2hpbmVUb2tlbhIjLmNvbmZpZy52MS5Jc3N1ZU1hY2hpbmVUb2tlblJlcXVlc3QaJC5jb25maWcudjEuSXNzdWVNYWNoaW5lVG9rZW5SZXNwb25zZSIAEmMKElJldm9rZU1hY2hpbmVUb2tlbhIkLmNvbmZpZy52MS5SZXZva2VNYWNoaW5lVG9rZW5SZXF1ZXN0GiUuY29uZmlnLnYxLlJldm9rZU1hY2hpbmVUb2tlblJlc3BvbnNlIgBCmgEKDWNvbS5jb25maWcudjFCC0NvbmZpZ1Byb3RvUAFaN2dpdGh1Yi5jb20vbGVuczA3Ny9jb250cm9sLXRvd2VyL2FwaS9jb25maWcvdjE7Y29uZmlndjGiAgNDWFiqAglDb25maWcuVjHKAglDb25maWdcVjHiAhVDb25maWdcVjFcR1BCTWV0YWRhdGHqAgpDb25maWc6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_third_party_validate_validate]);
 
 /**
  * 配置项(键 + 当前值 + 元数据)
@@ -517,6 +517,18 @@ export type DeleteKeyRequest = Message<"config.v1.DeleteKeyRequest"> & {
    * @generated from field: string key = 3;
    */
   key: string;
+
+  /**
+   * 兼容调用者可提供身份与版本；新版 UI 必须调用 RecycleKey。
+   *
+   * @generated from field: int64 expected_entry_id = 4;
+   */
+  expectedEntryId: bigint;
+
+  /**
+   * @generated from field: int32 expected_version = 5;
+   */
+  expectedVersion: number;
 };
 
 /**
@@ -534,6 +546,11 @@ export type DeleteKeyResponse = Message<"config.v1.DeleteKeyResponse"> & {
    * @generated from field: bool deleted = 1;
    */
   deleted: boolean;
+
+  /**
+   * @generated from field: config.v1.DeletedKey recycled = 2;
+   */
+  recycled?: DeletedKey | undefined;
 };
 
 /**
@@ -542,6 +559,269 @@ export type DeleteKeyResponse = Message<"config.v1.DeleteKeyResponse"> & {
  */
 export const DeleteKeyResponseSchema: GenMessage<DeleteKeyResponse> = /*@__PURE__*/
   messageDesc(file_api_config_v1_config, 16);
+
+/**
+ * @generated from message config.v1.RecycleKeyRequest
+ */
+export type RecycleKeyRequest = Message<"config.v1.RecycleKeyRequest"> & {
+  /**
+   * @generated from field: string namespace = 1;
+   */
+  namespace: string;
+
+  /**
+   * @generated from field: string environment = 2;
+   */
+  environment: string;
+
+  /**
+   * @generated from field: string key = 3;
+   */
+  key: string;
+
+  /**
+   * 必须绑定用户确认时的身份和版本，不允许缺省。
+   *
+   * @generated from field: int64 expected_entry_id = 4;
+   */
+  expectedEntryId: bigint;
+
+  /**
+   * @generated from field: int32 expected_version = 5;
+   */
+  expectedVersion: number;
+};
+
+/**
+ * Describes the message config.v1.RecycleKeyRequest.
+ * Use `create(RecycleKeyRequestSchema)` to create a new message.
+ */
+export const RecycleKeyRequestSchema: GenMessage<RecycleKeyRequest> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 17);
+
+/**
+ * @generated from message config.v1.RecycleKeyResponse
+ */
+export type RecycleKeyResponse = Message<"config.v1.RecycleKeyResponse"> & {
+  /**
+   * @generated from field: config.v1.DeletedKey recycled = 1;
+   */
+  recycled?: DeletedKey | undefined;
+};
+
+/**
+ * Describes the message config.v1.RecycleKeyResponse.
+ * Use `create(RecycleKeyResponseSchema)` to create a new message.
+ */
+export const RecycleKeyResponseSchema: GenMessage<RecycleKeyResponse> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 18);
+
+/**
+ * 回收站只返回元数据，不返回配置值或任何历史值。
+ *
+ * @generated from message config.v1.DeletedKey
+ */
+export type DeletedKey = Message<"config.v1.DeletedKey"> & {
+  /**
+   * @generated from field: string deletion_id = 1;
+   */
+  deletionId: string;
+
+  /**
+   * @generated from field: int64 entry_id = 2;
+   */
+  entryId: bigint;
+
+  /**
+   * @generated from field: string namespace = 3;
+   */
+  namespace: string;
+
+  /**
+   * @generated from field: string environment = 4;
+   */
+  environment: string;
+
+  /**
+   * @generated from field: string key = 5;
+   */
+  key: string;
+
+  /**
+   * @generated from field: int32 version = 6;
+   */
+  version: number;
+
+  /**
+   * @generated from field: bool is_secret = 7;
+   */
+  isSecret: boolean;
+
+  /**
+   * @generated from field: string description = 8;
+   */
+  description: string;
+
+  /**
+   * @generated from field: string deleted_by = 9;
+   */
+  deletedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp deleted_at = 10;
+   */
+  deletedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 11;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: int32 history_count = 12;
+   */
+  historyCount: number;
+
+  /**
+   * @generated from field: bool conflicts = 13;
+   */
+  conflicts: boolean;
+};
+
+/**
+ * Describes the message config.v1.DeletedKey.
+ * Use `create(DeletedKeySchema)` to create a new message.
+ */
+export const DeletedKeySchema: GenMessage<DeletedKey> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 19);
+
+/**
+ * @generated from message config.v1.ListDeletedKeysRequest
+ */
+export type ListDeletedKeysRequest = Message<"config.v1.ListDeletedKeysRequest"> & {
+};
+
+/**
+ * Describes the message config.v1.ListDeletedKeysRequest.
+ * Use `create(ListDeletedKeysRequestSchema)` to create a new message.
+ */
+export const ListDeletedKeysRequestSchema: GenMessage<ListDeletedKeysRequest> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 20);
+
+/**
+ * @generated from message config.v1.ListDeletedKeysResponse
+ */
+export type ListDeletedKeysResponse = Message<"config.v1.ListDeletedKeysResponse"> & {
+  /**
+   * @generated from field: repeated config.v1.DeletedKey entries = 1;
+   */
+  entries: DeletedKey[];
+};
+
+/**
+ * Describes the message config.v1.ListDeletedKeysResponse.
+ * Use `create(ListDeletedKeysResponseSchema)` to create a new message.
+ */
+export const ListDeletedKeysResponseSchema: GenMessage<ListDeletedKeysResponse> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 21);
+
+/**
+ * @generated from message config.v1.RestoreDeletedKeyRequest
+ */
+export type RestoreDeletedKeyRequest = Message<"config.v1.RestoreDeletedKeyRequest"> & {
+  /**
+   * @generated from field: string deletion_id = 1;
+   */
+  deletionId: string;
+
+  /**
+   * @generated from field: string namespace = 2;
+   */
+  namespace: string;
+
+  /**
+   * @generated from field: string environment = 3;
+   */
+  environment: string;
+
+  /**
+   * @generated from field: string key = 4;
+   */
+  key: string;
+};
+
+/**
+ * Describes the message config.v1.RestoreDeletedKeyRequest.
+ * Use `create(RestoreDeletedKeyRequestSchema)` to create a new message.
+ */
+export const RestoreDeletedKeyRequestSchema: GenMessage<RestoreDeletedKeyRequest> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 22);
+
+/**
+ * @generated from message config.v1.RestoreDeletedKeyResponse
+ */
+export type RestoreDeletedKeyResponse = Message<"config.v1.RestoreDeletedKeyResponse"> & {
+  /**
+   * @generated from field: config.v1.ConfigEntry entry = 1;
+   */
+  entry?: ConfigEntry | undefined;
+};
+
+/**
+ * Describes the message config.v1.RestoreDeletedKeyResponse.
+ * Use `create(RestoreDeletedKeyResponseSchema)` to create a new message.
+ */
+export const RestoreDeletedKeyResponseSchema: GenMessage<RestoreDeletedKeyResponse> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 23);
+
+/**
+ * @generated from message config.v1.PurgeDeletedKeyRequest
+ */
+export type PurgeDeletedKeyRequest = Message<"config.v1.PurgeDeletedKeyRequest"> & {
+  /**
+   * @generated from field: string deletion_id = 1;
+   */
+  deletionId: string;
+
+  /**
+   * @generated from field: string namespace = 2;
+   */
+  namespace: string;
+
+  /**
+   * @generated from field: string environment = 3;
+   */
+  environment: string;
+
+  /**
+   * @generated from field: string key = 4;
+   */
+  key: string;
+};
+
+/**
+ * Describes the message config.v1.PurgeDeletedKeyRequest.
+ * Use `create(PurgeDeletedKeyRequestSchema)` to create a new message.
+ */
+export const PurgeDeletedKeyRequestSchema: GenMessage<PurgeDeletedKeyRequest> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 24);
+
+/**
+ * @generated from message config.v1.PurgeDeletedKeyResponse
+ */
+export type PurgeDeletedKeyResponse = Message<"config.v1.PurgeDeletedKeyResponse"> & {
+  /**
+   * @generated from field: bool purged = 1;
+   */
+  purged: boolean;
+};
+
+/**
+ * Describes the message config.v1.PurgeDeletedKeyResponse.
+ * Use `create(PurgeDeletedKeyResponseSchema)` to create a new message.
+ */
+export const PurgeDeletedKeyResponseSchema: GenMessage<PurgeDeletedKeyResponse> = /*@__PURE__*/
+  messageDesc(file_api_config_v1_config, 25);
 
 /**
  * @generated from message config.v1.ListRevisionsRequest
@@ -568,7 +848,7 @@ export type ListRevisionsRequest = Message<"config.v1.ListRevisionsRequest"> & {
  * Use `create(ListRevisionsRequestSchema)` to create a new message.
  */
 export const ListRevisionsRequestSchema: GenMessage<ListRevisionsRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 17);
+  messageDesc(file_api_config_v1_config, 26);
 
 /**
  * @generated from message config.v1.ListRevisionsResponse
@@ -585,7 +865,7 @@ export type ListRevisionsResponse = Message<"config.v1.ListRevisionsResponse"> &
  * Use `create(ListRevisionsResponseSchema)` to create a new message.
  */
 export const ListRevisionsResponseSchema: GenMessage<ListRevisionsResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 18);
+  messageDesc(file_api_config_v1_config, 27);
 
 /**
  * @generated from message config.v1.GetRevisionRequest
@@ -617,7 +897,7 @@ export type GetRevisionRequest = Message<"config.v1.GetRevisionRequest"> & {
  * Use `create(GetRevisionRequestSchema)` to create a new message.
  */
 export const GetRevisionRequestSchema: GenMessage<GetRevisionRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 19);
+  messageDesc(file_api_config_v1_config, 28);
 
 /**
  * @generated from message config.v1.GetRevisionResponse
@@ -634,7 +914,7 @@ export type GetRevisionResponse = Message<"config.v1.GetRevisionResponse"> & {
  * Use `create(GetRevisionResponseSchema)` to create a new message.
  */
 export const GetRevisionResponseSchema: GenMessage<GetRevisionResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 20);
+  messageDesc(file_api_config_v1_config, 29);
 
 /**
  * @generated from message config.v1.RollbackRequest
@@ -673,7 +953,7 @@ export type RollbackRequest = Message<"config.v1.RollbackRequest"> & {
  * Use `create(RollbackRequestSchema)` to create a new message.
  */
 export const RollbackRequestSchema: GenMessage<RollbackRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 21);
+  messageDesc(file_api_config_v1_config, 30);
 
 /**
  * @generated from message config.v1.RollbackResponse
@@ -690,7 +970,7 @@ export type RollbackResponse = Message<"config.v1.RollbackResponse"> & {
  * Use `create(RollbackResponseSchema)` to create a new message.
  */
 export const RollbackResponseSchema: GenMessage<RollbackResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 22);
+  messageDesc(file_api_config_v1_config, 31);
 
 /**
  * @generated from message config.v1.WatchKeysRequest
@@ -719,7 +999,7 @@ export type WatchKeysRequest = Message<"config.v1.WatchKeysRequest"> & {
  * Use `create(WatchKeysRequestSchema)` to create a new message.
  */
 export const WatchKeysRequestSchema: GenMessage<WatchKeysRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 23);
+  messageDesc(file_api_config_v1_config, 32);
 
 /**
  * @generated from message config.v1.WatchKeysResponse
@@ -743,7 +1023,7 @@ export type WatchKeysResponse = Message<"config.v1.WatchKeysResponse"> & {
  * Use `create(WatchKeysResponseSchema)` to create a new message.
  */
 export const WatchKeysResponseSchema: GenMessage<WatchKeysResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 24);
+  messageDesc(file_api_config_v1_config, 33);
 
 /**
  * machine token 元数据(绝不携带哈希或明文)。
@@ -807,7 +1087,7 @@ export type MachineTokenMeta = Message<"config.v1.MachineTokenMeta"> & {
  * Use `create(MachineTokenMetaSchema)` to create a new message.
  */
 export const MachineTokenMetaSchema: GenMessage<MachineTokenMeta> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 25);
+  messageDesc(file_api_config_v1_config, 34);
 
 /**
  * @generated from message config.v1.ListMachineTokensRequest
@@ -831,7 +1111,7 @@ export type ListMachineTokensRequest = Message<"config.v1.ListMachineTokensReque
  * Use `create(ListMachineTokensRequestSchema)` to create a new message.
  */
 export const ListMachineTokensRequestSchema: GenMessage<ListMachineTokensRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 26);
+  messageDesc(file_api_config_v1_config, 35);
 
 /**
  * @generated from message config.v1.ListMachineTokensResponse
@@ -850,7 +1130,7 @@ export type ListMachineTokensResponse = Message<"config.v1.ListMachineTokensResp
  * Use `create(ListMachineTokensResponseSchema)` to create a new message.
  */
 export const ListMachineTokensResponseSchema: GenMessage<ListMachineTokensResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 27);
+  messageDesc(file_api_config_v1_config, 36);
 
 /**
  * @generated from message config.v1.IssueMachineTokenRequest
@@ -892,7 +1172,7 @@ export type IssueMachineTokenRequest = Message<"config.v1.IssueMachineTokenReque
  * Use `create(IssueMachineTokenRequestSchema)` to create a new message.
  */
 export const IssueMachineTokenRequestSchema: GenMessage<IssueMachineTokenRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 28);
+  messageDesc(file_api_config_v1_config, 37);
 
 /**
  * @generated from message config.v1.IssueMachineTokenResponse
@@ -916,7 +1196,7 @@ export type IssueMachineTokenResponse = Message<"config.v1.IssueMachineTokenResp
  * Use `create(IssueMachineTokenResponseSchema)` to create a new message.
  */
 export const IssueMachineTokenResponseSchema: GenMessage<IssueMachineTokenResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 29);
+  messageDesc(file_api_config_v1_config, 38);
 
 /**
  * @generated from message config.v1.RevokeMachineTokenRequest
@@ -933,7 +1213,7 @@ export type RevokeMachineTokenRequest = Message<"config.v1.RevokeMachineTokenReq
  * Use `create(RevokeMachineTokenRequestSchema)` to create a new message.
  */
 export const RevokeMachineTokenRequestSchema: GenMessage<RevokeMachineTokenRequest> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 30);
+  messageDesc(file_api_config_v1_config, 39);
 
 /**
  * @generated from message config.v1.RevokeMachineTokenResponse
@@ -946,7 +1226,7 @@ export type RevokeMachineTokenResponse = Message<"config.v1.RevokeMachineTokenRe
  * Use `create(RevokeMachineTokenResponseSchema)` to create a new message.
  */
 export const RevokeMachineTokenResponseSchema: GenMessage<RevokeMachineTokenResponse> = /*@__PURE__*/
-  messageDesc(file_api_config_v1_config, 31);
+  messageDesc(file_api_config_v1_config, 40);
 
 /**
  * 配置内容格式
@@ -1127,7 +1407,7 @@ export const ConfigService: GenService<{
     output: typeof PutKeyResponseSchema;
   },
   /**
-   * 删除 key(连同其历史)。
+   * 将 key 及其历史移至回收站，默认保留七天；管理员专用。
    *
    * @generated from rpc config.v1.ConfigService.DeleteKey
    */
@@ -1135,6 +1415,42 @@ export const ConfigService: GenService<{
     methodKind: "unary";
     input: typeof DeleteKeyRequestSchema;
     output: typeof DeleteKeyResponseSchema;
+  },
+  /**
+   * 明确的可恢复删除协议；新版 UI 只调用此方法，旧服务不存在此路由。
+   *
+   * @generated from rpc config.v1.ConfigService.RecycleKey
+   */
+  recycleKey: {
+    methodKind: "unary";
+    input: typeof RecycleKeyRequestSchema;
+    output: typeof RecycleKeyResponseSchema;
+  },
+  /**
+   * 回收站管理仅限管理员；机器 token 无此权限。
+   *
+   * @generated from rpc config.v1.ConfigService.ListDeletedKeys
+   */
+  listDeletedKeys: {
+    methodKind: "unary";
+    input: typeof ListDeletedKeysRequestSchema;
+    output: typeof ListDeletedKeysResponseSchema;
+  },
+  /**
+   * @generated from rpc config.v1.ConfigService.RestoreDeletedKey
+   */
+  restoreDeletedKey: {
+    methodKind: "unary";
+    input: typeof RestoreDeletedKeyRequestSchema;
+    output: typeof RestoreDeletedKeyResponseSchema;
+  },
+  /**
+   * @generated from rpc config.v1.ConfigService.PurgeDeletedKey
+   */
+  purgeDeletedKey: {
+    methodKind: "unary";
+    input: typeof PurgeDeletedKeyRequestSchema;
+    output: typeof PurgeDeletedKeyResponseSchema;
   },
   /**
    * 列出某 key 的版本历史。

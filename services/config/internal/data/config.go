@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"go.uber.org/fx"
+	"os"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/lens077/control-tower/services/config/internal/biz"
@@ -21,12 +23,35 @@ type configRepo struct {
 	log     *zap.Logger
 }
 
-func NewConfigRepo(data *Data, logger *zap.Logger) biz.ConfigRepo {
-	return &configRepo{
+func NewConfigRepo(lc fx.Lifecycle, data *Data, logger *zap.Logger) biz.ConfigRepo {
+	r := &configRepo{
 		db:      data.db,
 		queries: models.New(data.db),
 		log:     logger.Named("configRepo"),
 	}
+	if os.Getenv("CONFIG_RECYCLE_PURGE_ENABLED") == "true" {
+		var cancel context.CancelFunc
+		var done chan struct{}
+		lc.Append(fx.Hook{OnStart: func(context.Context) error {
+			var ctx context.Context
+			ctx, cancel = context.WithCancel(context.Background())
+			done = make(chan struct{})
+			go func() { defer close(done); r.runPurge(ctx) }()
+			return nil
+		}, OnStop: func(ctx context.Context) error {
+			if cancel == nil {
+				return nil
+			}
+			cancel()
+			select {
+			case <-done:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}})
+	}
+	return r
 }
 
 func toEntry(m models.ConfigEntry) *biz.ConfigEntry {
@@ -194,7 +219,7 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 			UpdatedBy:   in.Author,
 		})
 		if err != nil {
-			return nil, false, fmt.Errorf("insert entry: %w", err)
+			return nil, false, fmt.Errorf("insert entry: %w", mapActiveConflict(err))
 		}
 	default:
 		return nil, false, fmt.Errorf("lock entry: %w", err)
@@ -226,43 +251,6 @@ func (r *configRepo) PutEntry(ctx context.Context, in biz.PutParams) (*biz.Confi
 		return nil, false, fmt.Errorf("commit: %w", err)
 	}
 	return toEntry(saved), false, nil
-}
-
-// DeleteEntry 删除配置项(revision 由外键级联删除)。
-// 单条 DELETE 本可以不开事务,这里开是为了让变更通知与删除同生共死。
-func (r *configRepo) DeleteEntry(ctx context.Context, namespace, environment, key string) (bool, error) {
-	tx, err := r.db.Begin(ctx)
-	if err != nil {
-		return false, fmt.Errorf("begin tx: %w", err)
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	n, err := models.New(tx).DeleteEntry(ctx, models.DeleteEntryParams{
-		Namespace:   namespace,
-		Environment: environment,
-		Key:         key,
-	})
-	if err != nil {
-		return false, err
-	}
-	if n == 0 {
-		// 没删到任何行就没有变更,不发通知
-		return false, nil
-	}
-
-	if err = notify(ctx, tx, changePayload{
-		Namespace:   namespace,
-		Environment: environment,
-		Key:         key,
-		Deleted:     true,
-	}); err != nil {
-		return false, err
-	}
-
-	if err = tx.Commit(ctx); err != nil {
-		return false, fmt.Errorf("commit: %w", err)
-	}
-	return true, nil
 }
 
 func (r *configRepo) ListRevisions(ctx context.Context, namespace, environment, key string) ([]*biz.ConfigRevision, error) {

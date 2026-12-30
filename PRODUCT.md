@@ -25,7 +25,7 @@ control-tower 的配置中心控制台（`web/`）：管理网关与微服务在
 ## Positioning
 
 网关（gateway）与配置中心（config）合一的平台仓，控制台直接面对同一份真相源：
-保存即通过 WatchKeys 推给消费方，历史不可删、回滚以「写成新版本」实现。
+保存即通过 WatchKeys 推给消费方；现存 key 的历史版本只追加，回滚以「写成新版本」实现。删除整个 key 时与历史一并进入回收站，默认保留 7 天并可恢复，期满后永久清除。
 邻近产品（通用 KV 后台）没有「路由模板 + 网关消费 + 客户端在线订阅可见」这条链路。
 
 ## Operating Context
@@ -46,12 +46,12 @@ control-tower 的配置中心控制台（`web/`）：管理网关与微服务在
 
 ## Capabilities and Constraints
 
-- 页面：Key 浏览（/）、编辑（/edit?ns&env&key）、历史与回滚（/history?ns&env&key）、
+- 页面：Key 浏览（/）、编辑（/edit?ns&env&key）、历史与回滚（/history?ns&env&key）、回收站（/recycle-bin）、
   客户端连接（/connections）、Machine Token（/tokens）、系统信息（/system）、OAuth 回调（/callback）。
 - 路由 URL 与 search 参数是 e2e 与深链的契约，保持不变；浏览页的 ns/env 存在 valtio store
   并持久化到 localStorage。
 - 保存前置条件：内容通过所选格式的解析；服务端 InvalidArgument 标注到编辑器。
-- 删除 key 当前没有二次确认（e2e 依赖此行为）。
+- 删除 key 需明确确认，移至回收站后显示可关闭的即时撤销提示（建议/实现 10 秒）；恢复保留原版本身份，不覆盖同名有效配置。回收站与永久删除仅管理员可用。物理过期清扫的启用与发布门槛见 [配置回收站设计与发布约束](docs/design/config-recycle-bin.md)。
 - 中英双语（i18next，`web/src/locales/{zh-CN,en}/config.json`），MUI 语言包随之切换。
 - 组件库：MUI v9 + Emotion；图标 lucide-react；图表 @mui/x-charts。视觉可以整套换，
   但组件库保留以维持 e2e 的类名锚点。

@@ -25,8 +25,14 @@ service ConfigService {
   rpc GetKey(GetKeyRequest) returns (GetKeyResponse) {}
   // 创建或更新 key,产生一条新的版本记录;服务端按 format 校验语法。
   rpc PutKey(PutKeyRequest) returns (PutKeyResponse) {}
-  // 删除 key(连同其历史)。
+  // 将 key 及其历史移至回收站，默认保留七天；管理员专用。
   rpc DeleteKey(DeleteKeyRequest) returns (DeleteKeyResponse) {}
+  // 明确的可恢复删除协议；新版 UI 只调用此方法，旧服务不存在此路由。
+  rpc RecycleKey(RecycleKeyRequest) returns (RecycleKeyResponse) {}
+  // 回收站管理仅限管理员；机器 token 无此权限。
+  rpc ListDeletedKeys(ListDeletedKeysRequest) returns (ListDeletedKeysResponse) {}
+  rpc RestoreDeletedKey(RestoreDeletedKeyRequest) returns (RestoreDeletedKeyResponse) {}
+  rpc PurgeDeletedKey(PurgeDeletedKeyRequest) returns (PurgeDeletedKeyResponse) {}
   // 列出某 key 的版本历史。
   rpc ListRevisions(ListRevisionsRequest) returns (ListRevisionsResponse) {}
   // 取某个历史版本的值。
@@ -155,9 +161,64 @@ message DeleteKeyRequest {
   string namespace = 1 [(buf.validate.field).required = true];
   string environment = 2 [(buf.validate.field).required = true];
   string key = 3 [(buf.validate.field).required = true];
+  // 兼容调用者可提供身份与版本；新版 UI 必须调用 RecycleKey。
+  int64 expected_entry_id = 4 [(buf.validate.field).int64.gte = 0];
+  int32 expected_version = 5 [(buf.validate.field).int32.gte = 0];
 }
 message DeleteKeyResponse {
   bool deleted = 1;
+  DeletedKey recycled = 2;
+}
+
+message RecycleKeyRequest {
+  string namespace = 1 [(buf.validate.field).required = true];
+  string environment = 2 [(buf.validate.field).required = true];
+  string key = 3 [(buf.validate.field).required = true];
+  // 必须绑定用户确认时的身份和版本，不允许缺省。
+  int64 expected_entry_id = 4 [(buf.validate.field).int64.gt = 0];
+  int32 expected_version = 5 [(buf.validate.field).int32.gt = 0];
+}
+message RecycleKeyResponse {
+  DeletedKey recycled = 1;
+}
+
+// 回收站只返回元数据，不返回配置值或任何历史值。
+message DeletedKey {
+  string deletion_id = 1;
+  int64 entry_id = 2;
+  string namespace = 3;
+  string environment = 4;
+  string key = 5;
+  int32 version = 6;
+  bool is_secret = 7;
+  string description = 8;
+  string deleted_by = 9;
+  google.protobuf.Timestamp deleted_at = 10;
+  google.protobuf.Timestamp expires_at = 11;
+  int32 history_count = 12;
+  bool conflicts = 13;
+}
+message ListDeletedKeysRequest {}
+message ListDeletedKeysResponse {
+  repeated DeletedKey entries = 1;
+}
+message RestoreDeletedKeyRequest {
+  string deletion_id = 1 [(buf.validate.field).required = true];
+  string namespace = 2 [(buf.validate.field).required = true];
+  string environment = 3 [(buf.validate.field).required = true];
+  string key = 4 [(buf.validate.field).required = true];
+}
+message RestoreDeletedKeyResponse {
+  ConfigEntry entry = 1;
+}
+message PurgeDeletedKeyRequest {
+  string deletion_id = 1 [(buf.validate.field).required = true];
+  string namespace = 2 [(buf.validate.field).required = true];
+  string environment = 3 [(buf.validate.field).required = true];
+  string key = 4 [(buf.validate.field).required = true];
+}
+message PurgeDeletedKeyResponse {
+  bool purged = 1;
 }
 
 message ListRevisionsRequest {

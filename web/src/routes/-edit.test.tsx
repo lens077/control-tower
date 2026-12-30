@@ -19,11 +19,12 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 vi.mock("@/api", async () => ({
   ConfigFormat: (await import("@/gen/api")).ConfigFormat,
-  configApi: { getKey: vi.fn(), putKey: vi.fn(), deleteKey: vi.fn() },
+  configApi: { getKey: vi.fn(), putKey: vi.fn(), deleteKey: vi.fn(), recycleKey: vi.fn() },
 }));
 vi.mock("@/api/transport", () => ({ toAppError: (e: unknown) => ({ message: String(e) }) }));
 vi.mock("@/styles/color-mode", () => ({ useColorMode: () => ({ mode: "light" }) }));
 vi.mock("@/components/Explorer", () => ({ EnvBand: () => null }));
+vi.mock("@/components/RecycleToast", () => ({useRecycleList: () => ({isSuccess: true}),useRecycleToast: () => ({showDeleted: vi.fn()}),invalidateConfig: vi.fn()}));
 vi.mock("@monaco-editor/react", () => ({
   default: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
     <div><output data-testid="editor">{value}</output><button onClick={() => onChange("changed")}>edit sample</button></div>

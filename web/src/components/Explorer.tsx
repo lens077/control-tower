@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Autocomplete,
   Box,
+  Button,
   ButtonBase,
   IconButton,
   InputAdornment,
@@ -25,6 +26,7 @@ import { editorStore, setEnvironment, setNamespace } from "@/store/editor";
 import { ENV_OPTIONS, formatLabel } from "@/lib/format";
 import { fmtRelative } from "@/lib/time";
 import { envTone, font, grain, ground, hairline, ink, sheen, sp, state, ui } from "@/styles/tokens";
+import { RecycleNav } from "./RecycleToast";
 import { NewKeyDialog } from "./NewKeyDialog";
 
 export const EXPLORER_WIDTH = 288;
@@ -130,6 +132,14 @@ export function Explorer() {
     setEnvironment(env);
     if (onKeyRoute) navigate({ to: "/" });
   };
+
+  // 回收站窄屏：不重复显示有效配置的目录筛选，保留两个入口，把高度让给回收列表。
+  if (narrow && location.pathname === "/recycle-bin") {
+    return <Box component="aside" aria-label={t("explorer.aria")} sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", alignItems: "center", gap: sp[1], bgcolor: ground.mist, borderBottom: hairline, px: sp[2] }}>
+      <Button fullWidth onClick={() => navigate({ to: "/" })}>{t("recycle.back")}</Button>
+      <RecycleNav />
+    </Box>;
+  }
 
   return (
     <Box
@@ -466,6 +476,8 @@ export function Explorer() {
           </Box>
         )}
       </Box>
+
+      <RecycleNav />
 
       <NewKeyDialog
         open={newOpen}

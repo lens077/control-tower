@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Box } from "@mui/material";
+import { RecycleToastProvider } from "@/components/RecycleToast";
 import { Explorer } from "@/components/Explorer";
 
 /**
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_workspace")({
 
 function WorkspaceLayout() {
   return (
+    <RecycleToastProvider>
     <Box
       sx={{
         flex: 1,
@@ -28,5 +30,6 @@ function WorkspaceLayout() {
         <Outlet />
       </Box>
     </Box>
+    </RecycleToastProvider>
   );
 }

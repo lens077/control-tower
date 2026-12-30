@@ -26,6 +26,8 @@ var (
 	ErrKeyNotFound      = errors.New("config key not found")
 	ErrRevisionNotFound = errors.New("config revision not found")
 	ErrInvalidFormat    = errors.New("invalid config format")
+	ErrRecycleNotFound  = errors.New("deleted config not found or expired")
+	ErrConfigConflict   = errors.New("config key is already active or has changed")
 )
 
 // ConfigEntry 配置项(键 + 当前值 + 元数据)
@@ -84,6 +86,26 @@ type PutParams struct {
 	RollbackEntryID int64
 }
 
+// DeletedEntry 仅供管理面使用的回收站元数据。不得返回配置值。
+type DeletedEntry struct {
+	ID                          int64
+	DeletionID                  string
+	Namespace, Environment, Key string
+	Version, HistoryCount       int32
+	IsSecret                    bool
+	Description, DeletedBy      string
+	DeletedAt, ExpiresAt        time.Time
+	Conflicts                   bool
+}
+type DeleteParams struct {
+	Namespace, Environment, Key, Actor string
+	ExpectedEntryID                    int64
+	ExpectedVersion                    int32
+}
+type RecycleTarget struct {
+	DeletionID, Namespace, Environment, Key string
+}
+
 // ConfigRepo 数据访问接口(由 data 层实现)
 type ConfigRepo interface {
 	ListNamespaces(ctx context.Context) ([]*NamespaceInfo, error)
@@ -91,7 +113,10 @@ type ConfigRepo interface {
 	GetEntry(ctx context.Context, namespace, environment, key string) (*ConfigEntry, error)
 	// PutEntry 在行锁事务内判定变更；无变化返回原条目及 unchanged=true，不写历史或发通知。
 	PutEntry(ctx context.Context, in PutParams) (*ConfigEntry, bool, error)
-	DeleteEntry(ctx context.Context, namespace, environment, key string) (bool, error)
+	DeleteEntry(ctx context.Context, in DeleteParams) (*DeletedEntry, error)
+	ListDeletedEntries(ctx context.Context) ([]*DeletedEntry, error)
+	RestoreDeletedEntry(ctx context.Context, target RecycleTarget, validate func(*ConfigEntry) error) (*ConfigEntry, error)
+	PurgeDeletedEntry(ctx context.Context, target RecycleTarget) error
 	ListRevisions(ctx context.Context, namespace, environment, key string) ([]*ConfigRevision, error)
 	GetRevision(ctx context.Context, namespace, environment, key string, version int32) (*ConfigRevision, error)
 }
@@ -163,8 +188,33 @@ func (uc *ConfigUseCase) PutKey(ctx context.Context, in PutParams) (*ConfigEntry
 	return uc.repo.PutEntry(ctx, in)
 }
 
-func (uc *ConfigUseCase) DeleteKey(ctx context.Context, namespace, environment, key string) (bool, error) {
-	return uc.repo.DeleteEntry(ctx, namespace, environment, key)
+func (uc *ConfigUseCase) DeleteKey(ctx context.Context, in DeleteParams) (*DeletedEntry, error) {
+	return uc.repo.DeleteEntry(ctx, in)
+}
+func (uc *ConfigUseCase) ListDeletedKeys(ctx context.Context) ([]*DeletedEntry, error) {
+	return uc.repo.ListDeletedEntries(ctx)
+}
+func (uc *ConfigUseCase) RestoreDeletedKey(ctx context.Context, target RecycleTarget) (*ConfigEntry, error) {
+	return uc.repo.RestoreDeletedEntry(ctx, target, func(e *ConfigEntry) error {
+		if err := ValidateFormat(e.Format, e.Value); err != nil {
+			if e.IsSecret {
+				return ErrInvalidFormat
+			}
+			return err
+		}
+		if uc.validator != nil {
+			if err := uc.validator.Validate(ContentTarget{Namespace: e.Namespace, Environment: e.Environment, Key: e.Key}, e.Format, e.Value); err != nil {
+				if e.IsSecret {
+					return ErrInvalidFormat
+				}
+				return fmt.Errorf("%w: schema: %s", ErrInvalidFormat, err)
+			}
+		}
+		return nil
+	})
+}
+func (uc *ConfigUseCase) PurgeDeletedKey(ctx context.Context, target RecycleTarget) error {
+	return uc.repo.PurgeDeletedEntry(ctx, target)
 }
 
 func (uc *ConfigUseCase) ListRevisions(ctx context.Context, namespace, environment, key string) ([]*ConfigRevision, error) {

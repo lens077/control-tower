@@ -53,6 +53,8 @@ Client（Connect/JSON 或 gRPC-Web）
 - `PutKey` 在持久化前执行「格式 → 已登记业务 Schema」双校验；Rollback 走同一入口，错误只返回实例位置。ecommerce Schema 的来源、同步和跨仓发布顺序见 [Config Center 内容 Schema 校验](config-schema.md)。
 - 对外 proto 处于 wire 冻结期：存量包名/Service/RPC 名、字段号与类型不动，新增自由（见 decisions.md）。
 
+- 配置删除与恢复使用同一条原 entry/revision 关系，正常删除只改变回收状态并发 DELETE，恢复验证后发 PUT，永久清除由 FK cascade；见 [配置回收站](config-recycle-bin.md)。
+
 ## 发布与部署
 
 - CI 由裸 semver tag（`X.Y.Z`）触发发布；PR 只跑质量门禁。镜像三枚：`control-tower-gateway`、`control-tower-config`、`control-tower-config-web`（P2 起），双推 GHCR 与 TCR。

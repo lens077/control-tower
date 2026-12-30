@@ -24,6 +24,10 @@ type ConfigEntry struct {
 	UpdatedBy   string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	DeletedAt   pgtype.Timestamptz
+	ExpiresAt   pgtype.Timestamptz
+	DeletionID  *string
+	DeletedBy   string
 }
 
 type ConfigMachineToken struct {

@@ -167,8 +167,9 @@ test("配置写路径:新建 → 保存 → 再保存 → 回滚 → 删除", as
   });
 
   await test.step("删除后从列表消失", async () => {
-    // ⚠️ 删除**没有二次确认对话框**，点下去就没了。
-    await page.getByRole("button", { name: "删除" }).click();
+    await page.getByRole("button", { name: "删除", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "移至回收站", exact: true }).click();
+    await expect(page.getByRole("button", { name: "撤销", exact: true })).toBeVisible();
     await page.waitForURL(/\/$|\/\?/, { timeout: 30_000 });
 
     await navigate(page, "/");
@@ -189,7 +190,16 @@ test.afterAll(async ({ browser }) => {
     const remove = page.getByRole("button", { name: "删除" });
     if (await remove.isEnabled({ timeout: 15_000 }).catch(() => false)) {
       await remove.click();
-      await page.waitForTimeout(2_000);
+      await page.getByRole("dialog").getByRole("button", { name: "移至回收站", exact: true }).click();
+      await page.waitForURL(/\/$|\/\?/, { timeout: 15_000 });
+    }
+    // 仅清理本次随机生成的 e2e/dev key，不触碰其它回收记录。
+    await navigate(page, "/recycle-bin");
+    const row = page.locator(`[data-recycle-namespace="${NS}"][data-recycle-environment="${ENV}"][data-recycle-key="${KEY}"]`);
+    if (await row.isVisible({ timeout: 15_000 }).catch(() => false)) {
+      await row.getByRole("button", { name: "永久删除", exact: true }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "永久删除", exact: true }).click();
+      await expect(row).toHaveCount(0);
     }
   } catch {
     /* 清理是尽力而为 */

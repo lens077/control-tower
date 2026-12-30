@@ -37,8 +37,17 @@ func (r *fakeConfigRepo) PutEntry(_ context.Context, in PutParams) (*ConfigEntry
 	}, false, nil
 }
 
-func (r *fakeConfigRepo) DeleteEntry(context.Context, string, string, string) (bool, error) {
-	return false, nil
+func (r *fakeConfigRepo) DeleteEntry(context.Context, DeleteParams) (*DeletedEntry, error) {
+	return nil, nil
+}
+func (r *fakeConfigRepo) ListDeletedEntries(context.Context) ([]*DeletedEntry, error) {
+	return nil, nil
+}
+func (r *fakeConfigRepo) RestoreDeletedEntry(context.Context, RecycleTarget, func(*ConfigEntry) error) (*ConfigEntry, error) {
+	panic("unexpected restore")
+}
+func (r *fakeConfigRepo) PurgeDeletedEntry(context.Context, RecycleTarget) error {
+	panic("unexpected purge")
 }
 
 func (r *fakeConfigRepo) ListRevisions(context.Context, string, string, string) ([]*ConfigRevision, error) {
