@@ -310,6 +310,18 @@ jobs:
         with:
           version: v4.3.0
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # promote-release.sh 通过 buildx imagetools 解析三个镜像的 manifest digest 并写入 tag@digest；
+      # 私有 TCR 仓库需要登录（与 image job 用同一组 secrets）。
+      - name: Login to TCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.TCR_REGISTRY }}
+          username: ${{ secrets.TCR_USERNAME }}
+          password: ${{ secrets.TCR_PASSWORD }}
+
       - name: Promote ${{ github.ref_name }} to pre
         run: scripts/promote-release.sh "${GITHUB_REF_NAME}"
 

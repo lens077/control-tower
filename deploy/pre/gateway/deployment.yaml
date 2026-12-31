@@ -89,7 +89,7 @@ spec:
       containers:
         - name: gateway
           # 禁 latest；使用发布 semver tag，发布后不得覆写同名 tag。
-          image: ccr.ccs.tencentyun.com/sumery/control-tower-gateway:0.4.3
+          image: ccr.ccs.tencentyun.com/sumery/control-tower-gateway:0.4.3@sha256:19093acc5d51d6db20079200a35f131be107ee3855b8a3c29fa14ff7d2e7e079
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

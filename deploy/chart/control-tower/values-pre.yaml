@@ -3,7 +3,7 @@
 environment: pre
 config:
   image:
-    tag: 0.4.3
+    tag: 0.4.3@sha256:1902f8672e830ed96f9aebf6e3d37e4570ff124dd5b3f39622f3fcdee359c6ab
   hosts:
     web: [config.dev.test, config.apikv.com]
     api: [config-api.dev.test, config-api.apikv.com]
@@ -18,7 +18,7 @@ configWeb:
   apiUrl: https://config-api.apikv.com
 gateway:
   image:
-    tag: 0.4.3
+    tag: 0.4.3@sha256:19093acc5d51d6db20079200a35f131be107ee3855b8a3c29fa14ff7d2e7e079
   hosts: [gateway.dev.test, gateway.apikv.com]
   palcommerceHost: pal.apikv.com
   configSourceSecret: control-tower-config-source-pre
