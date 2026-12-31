@@ -2,7 +2,7 @@
 // 证明 wire 冻结成立（P2 验收）。独立 module，不进根仓构建。
 module example.com/oldsdk-probe
 
-go 1.26.5
+go 1.27.5
 
 require github.com/lens077/config-center v0.1.0
 
