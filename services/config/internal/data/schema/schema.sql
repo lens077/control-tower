@@ -15,7 +15,14 @@ CREATE TABLE IF NOT EXISTS config.entry (
     updated_by   TEXT        NOT NULL DEFAULT '',
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (namespace, environment, key)
+    deleted_at   TIMESTAMPTZ,
+    expires_at   TIMESTAMPTZ,
+    deletion_id  TEXT,
+    deleted_by   TEXT NOT NULL DEFAULT '',
+    CONSTRAINT entry_recycle_state CHECK (
+        (deleted_at IS NULL AND expires_at IS NULL AND deletion_id IS NULL AND deleted_by = '')
+        OR (deleted_at IS NOT NULL AND expires_at IS NOT NULL AND expires_at > deleted_at AND deletion_id IS NOT NULL AND deleted_by <> '')
+    )
 );
 
 -- config.revision 版本历史(append-only)
@@ -30,6 +37,10 @@ CREATE TABLE IF NOT EXISTS config.revision (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (entry_id, version)
 );
+
+CREATE UNIQUE INDEX entry_active_key_unique ON config.entry (namespace, environment, key) WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX entry_deletion_id_unique ON config.entry (deletion_id) WHERE deletion_id IS NOT NULL;
+CREATE INDEX entry_recycle_expiry ON config.entry (expires_at) WHERE deleted_at IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_entry_ns_env ON config.entry (namespace, environment);
 CREATE INDEX IF NOT EXISTS idx_revision_entry ON config.revision (entry_id);

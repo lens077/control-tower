@@ -1179,12 +1179,15 @@ func (x *PutKeyResponse) GetUnchanged() bool {
 }
 
 type DeleteKeyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
-	Environment   string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
-	Key           string                 `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Namespace   string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Environment string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	Key         string                 `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
+	// 兼容调用者可提供身份与版本；新版 UI 必须调用 RecycleKey。
+	ExpectedEntryId int64 `protobuf:"varint,4,opt,name=expected_entry_id,json=expectedEntryId,proto3" json:"expected_entry_id,omitempty"`
+	ExpectedVersion int32 `protobuf:"varint,5,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *DeleteKeyRequest) Reset() {
@@ -1238,9 +1241,24 @@ func (x *DeleteKeyRequest) GetKey() string {
 	return ""
 }
 
+func (x *DeleteKeyRequest) GetExpectedEntryId() int64 {
+	if x != nil {
+		return x.ExpectedEntryId
+	}
+	return 0
+}
+
+func (x *DeleteKeyRequest) GetExpectedVersion() int32 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
+}
+
 type DeleteKeyResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Deleted       bool                   `protobuf:"varint,1,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	Recycled      *DeletedKey            `protobuf:"bytes,2,opt,name=recycled,proto3" json:"recycled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1282,6 +1300,579 @@ func (x *DeleteKeyResponse) GetDeleted() bool {
 	return false
 }
 
+func (x *DeleteKeyResponse) GetRecycled() *DeletedKey {
+	if x != nil {
+		return x.Recycled
+	}
+	return nil
+}
+
+type RecycleKeyRequest struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Namespace   string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Environment string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	Key         string                 `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
+	// 必须绑定用户确认时的身份和版本，不允许缺省。
+	ExpectedEntryId int64 `protobuf:"varint,4,opt,name=expected_entry_id,json=expectedEntryId,proto3" json:"expected_entry_id,omitempty"`
+	ExpectedVersion int32 `protobuf:"varint,5,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *RecycleKeyRequest) Reset() {
+	*x = RecycleKeyRequest{}
+	mi := &file_api_config_v1_config_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecycleKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecycleKeyRequest) ProtoMessage() {}
+
+func (x *RecycleKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecycleKeyRequest.ProtoReflect.Descriptor instead.
+func (*RecycleKeyRequest) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RecycleKeyRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *RecycleKeyRequest) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *RecycleKeyRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *RecycleKeyRequest) GetExpectedEntryId() int64 {
+	if x != nil {
+		return x.ExpectedEntryId
+	}
+	return 0
+}
+
+func (x *RecycleKeyRequest) GetExpectedVersion() int32 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
+}
+
+type RecycleKeyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Recycled      *DeletedKey            `protobuf:"bytes,1,opt,name=recycled,proto3" json:"recycled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecycleKeyResponse) Reset() {
+	*x = RecycleKeyResponse{}
+	mi := &file_api_config_v1_config_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecycleKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecycleKeyResponse) ProtoMessage() {}
+
+func (x *RecycleKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecycleKeyResponse.ProtoReflect.Descriptor instead.
+func (*RecycleKeyResponse) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *RecycleKeyResponse) GetRecycled() *DeletedKey {
+	if x != nil {
+		return x.Recycled
+	}
+	return nil
+}
+
+// 回收站只返回元数据，不返回配置值或任何历史值。
+type DeletedKey struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeletionId    string                 `protobuf:"bytes,1,opt,name=deletion_id,json=deletionId,proto3" json:"deletion_id,omitempty"`
+	EntryId       int64                  `protobuf:"varint,2,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	Namespace     string                 `protobuf:"bytes,3,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Environment   string                 `protobuf:"bytes,4,opt,name=environment,proto3" json:"environment,omitempty"`
+	Key           string                 `protobuf:"bytes,5,opt,name=key,proto3" json:"key,omitempty"`
+	Version       int32                  `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
+	IsSecret      bool                   `protobuf:"varint,7,opt,name=is_secret,json=isSecret,proto3" json:"is_secret,omitempty"`
+	Description   string                 `protobuf:"bytes,8,opt,name=description,proto3" json:"description,omitempty"`
+	DeletedBy     string                 `protobuf:"bytes,9,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
+	DeletedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	HistoryCount  int32                  `protobuf:"varint,12,opt,name=history_count,json=historyCount,proto3" json:"history_count,omitempty"`
+	Conflicts     bool                   `protobuf:"varint,13,opt,name=conflicts,proto3" json:"conflicts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeletedKey) Reset() {
+	*x = DeletedKey{}
+	mi := &file_api_config_v1_config_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletedKey) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletedKey) ProtoMessage() {}
+
+func (x *DeletedKey) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeletedKey.ProtoReflect.Descriptor instead.
+func (*DeletedKey) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *DeletedKey) GetDeletionId() string {
+	if x != nil {
+		return x.DeletionId
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetEntryId() int64 {
+	if x != nil {
+		return x.EntryId
+	}
+	return 0
+}
+
+func (x *DeletedKey) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *DeletedKey) GetIsSecret() bool {
+	if x != nil {
+		return x.IsSecret
+	}
+	return false
+}
+
+func (x *DeletedKey) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetDeletedBy() string {
+	if x != nil {
+		return x.DeletedBy
+	}
+	return ""
+}
+
+func (x *DeletedKey) GetDeletedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeletedAt
+	}
+	return nil
+}
+
+func (x *DeletedKey) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *DeletedKey) GetHistoryCount() int32 {
+	if x != nil {
+		return x.HistoryCount
+	}
+	return 0
+}
+
+func (x *DeletedKey) GetConflicts() bool {
+	if x != nil {
+		return x.Conflicts
+	}
+	return false
+}
+
+type ListDeletedKeysRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDeletedKeysRequest) Reset() {
+	*x = ListDeletedKeysRequest{}
+	mi := &file_api_config_v1_config_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDeletedKeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDeletedKeysRequest) ProtoMessage() {}
+
+func (x *ListDeletedKeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDeletedKeysRequest.ProtoReflect.Descriptor instead.
+func (*ListDeletedKeysRequest) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{20}
+}
+
+type ListDeletedKeysResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*DeletedKey          `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDeletedKeysResponse) Reset() {
+	*x = ListDeletedKeysResponse{}
+	mi := &file_api_config_v1_config_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDeletedKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDeletedKeysResponse) ProtoMessage() {}
+
+func (x *ListDeletedKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDeletedKeysResponse.ProtoReflect.Descriptor instead.
+func (*ListDeletedKeysResponse) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListDeletedKeysResponse) GetEntries() []*DeletedKey {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+type RestoreDeletedKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeletionId    string                 `protobuf:"bytes,1,opt,name=deletion_id,json=deletionId,proto3" json:"deletion_id,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Environment   string                 `protobuf:"bytes,3,opt,name=environment,proto3" json:"environment,omitempty"`
+	Key           string                 `protobuf:"bytes,4,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreDeletedKeyRequest) Reset() {
+	*x = RestoreDeletedKeyRequest{}
+	mi := &file_api_config_v1_config_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreDeletedKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreDeletedKeyRequest) ProtoMessage() {}
+
+func (x *RestoreDeletedKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreDeletedKeyRequest.ProtoReflect.Descriptor instead.
+func (*RestoreDeletedKeyRequest) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *RestoreDeletedKeyRequest) GetDeletionId() string {
+	if x != nil {
+		return x.DeletionId
+	}
+	return ""
+}
+
+func (x *RestoreDeletedKeyRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *RestoreDeletedKeyRequest) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *RestoreDeletedKeyRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+type RestoreDeletedKeyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entry         *ConfigEntry           `protobuf:"bytes,1,opt,name=entry,proto3" json:"entry,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreDeletedKeyResponse) Reset() {
+	*x = RestoreDeletedKeyResponse{}
+	mi := &file_api_config_v1_config_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreDeletedKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreDeletedKeyResponse) ProtoMessage() {}
+
+func (x *RestoreDeletedKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreDeletedKeyResponse.ProtoReflect.Descriptor instead.
+func (*RestoreDeletedKeyResponse) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *RestoreDeletedKeyResponse) GetEntry() *ConfigEntry {
+	if x != nil {
+		return x.Entry
+	}
+	return nil
+}
+
+type PurgeDeletedKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeletionId    string                 `protobuf:"bytes,1,opt,name=deletion_id,json=deletionId,proto3" json:"deletion_id,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=namespace,proto3" json:"namespace,omitempty"`
+	Environment   string                 `protobuf:"bytes,3,opt,name=environment,proto3" json:"environment,omitempty"`
+	Key           string                 `protobuf:"bytes,4,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurgeDeletedKeyRequest) Reset() {
+	*x = PurgeDeletedKeyRequest{}
+	mi := &file_api_config_v1_config_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurgeDeletedKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurgeDeletedKeyRequest) ProtoMessage() {}
+
+func (x *PurgeDeletedKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurgeDeletedKeyRequest.ProtoReflect.Descriptor instead.
+func (*PurgeDeletedKeyRequest) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *PurgeDeletedKeyRequest) GetDeletionId() string {
+	if x != nil {
+		return x.DeletionId
+	}
+	return ""
+}
+
+func (x *PurgeDeletedKeyRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *PurgeDeletedKeyRequest) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *PurgeDeletedKeyRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+type PurgeDeletedKeyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Purged        bool                   `protobuf:"varint,1,opt,name=purged,proto3" json:"purged,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurgeDeletedKeyResponse) Reset() {
+	*x = PurgeDeletedKeyResponse{}
+	mi := &file_api_config_v1_config_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurgeDeletedKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurgeDeletedKeyResponse) ProtoMessage() {}
+
+func (x *PurgeDeletedKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_config_v1_config_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurgeDeletedKeyResponse.ProtoReflect.Descriptor instead.
+func (*PurgeDeletedKeyResponse) Descriptor() ([]byte, []int) {
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *PurgeDeletedKeyResponse) GetPurged() bool {
+	if x != nil {
+		return x.Purged
+	}
+	return false
+}
+
 type ListRevisionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Namespace     string                 `protobuf:"bytes,1,opt,name=namespace,proto3" json:"namespace,omitempty"`
@@ -1293,7 +1884,7 @@ type ListRevisionsRequest struct {
 
 func (x *ListRevisionsRequest) Reset() {
 	*x = ListRevisionsRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[17]
+	mi := &file_api_config_v1_config_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1305,7 +1896,7 @@ func (x *ListRevisionsRequest) String() string {
 func (*ListRevisionsRequest) ProtoMessage() {}
 
 func (x *ListRevisionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[17]
+	mi := &file_api_config_v1_config_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1318,7 +1909,7 @@ func (x *ListRevisionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRevisionsRequest.ProtoReflect.Descriptor instead.
 func (*ListRevisionsRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{17}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListRevisionsRequest) GetNamespace() string {
@@ -1351,7 +1942,7 @@ type ListRevisionsResponse struct {
 
 func (x *ListRevisionsResponse) Reset() {
 	*x = ListRevisionsResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[18]
+	mi := &file_api_config_v1_config_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1363,7 +1954,7 @@ func (x *ListRevisionsResponse) String() string {
 func (*ListRevisionsResponse) ProtoMessage() {}
 
 func (x *ListRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[18]
+	mi := &file_api_config_v1_config_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1376,7 +1967,7 @@ func (x *ListRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{18}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ListRevisionsResponse) GetRevisions() []*ConfigRevision {
@@ -1398,7 +1989,7 @@ type GetRevisionRequest struct {
 
 func (x *GetRevisionRequest) Reset() {
 	*x = GetRevisionRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[19]
+	mi := &file_api_config_v1_config_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1410,7 +2001,7 @@ func (x *GetRevisionRequest) String() string {
 func (*GetRevisionRequest) ProtoMessage() {}
 
 func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[19]
+	mi := &file_api_config_v1_config_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1423,7 +2014,7 @@ func (x *GetRevisionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionRequest.ProtoReflect.Descriptor instead.
 func (*GetRevisionRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{19}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GetRevisionRequest) GetNamespace() string {
@@ -1463,7 +2054,7 @@ type GetRevisionResponse struct {
 
 func (x *GetRevisionResponse) Reset() {
 	*x = GetRevisionResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[20]
+	mi := &file_api_config_v1_config_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1475,7 +2066,7 @@ func (x *GetRevisionResponse) String() string {
 func (*GetRevisionResponse) ProtoMessage() {}
 
 func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[20]
+	mi := &file_api_config_v1_config_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +2079,7 @@ func (x *GetRevisionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRevisionResponse.ProtoReflect.Descriptor instead.
 func (*GetRevisionResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{20}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GetRevisionResponse) GetRevision() *ConfigRevision {
@@ -1511,7 +2102,7 @@ type RollbackRequest struct {
 
 func (x *RollbackRequest) Reset() {
 	*x = RollbackRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[21]
+	mi := &file_api_config_v1_config_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1523,7 +2114,7 @@ func (x *RollbackRequest) String() string {
 func (*RollbackRequest) ProtoMessage() {}
 
 func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[21]
+	mi := &file_api_config_v1_config_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1536,7 +2127,7 @@ func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackRequest.ProtoReflect.Descriptor instead.
 func (*RollbackRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{21}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RollbackRequest) GetNamespace() string {
@@ -1583,7 +2174,7 @@ type RollbackResponse struct {
 
 func (x *RollbackResponse) Reset() {
 	*x = RollbackResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[22]
+	mi := &file_api_config_v1_config_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1595,7 +2186,7 @@ func (x *RollbackResponse) String() string {
 func (*RollbackResponse) ProtoMessage() {}
 
 func (x *RollbackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[22]
+	mi := &file_api_config_v1_config_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1608,7 +2199,7 @@ func (x *RollbackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackResponse.ProtoReflect.Descriptor instead.
 func (*RollbackResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{22}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RollbackResponse) GetEntry() *ConfigEntry {
@@ -1629,7 +2220,7 @@ type WatchKeysRequest struct {
 
 func (x *WatchKeysRequest) Reset() {
 	*x = WatchKeysRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[23]
+	mi := &file_api_config_v1_config_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1641,7 +2232,7 @@ func (x *WatchKeysRequest) String() string {
 func (*WatchKeysRequest) ProtoMessage() {}
 
 func (x *WatchKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[23]
+	mi := &file_api_config_v1_config_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1654,7 +2245,7 @@ func (x *WatchKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchKeysRequest.ProtoReflect.Descriptor instead.
 func (*WatchKeysRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{23}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *WatchKeysRequest) GetNamespace() string {
@@ -1688,7 +2279,7 @@ type WatchKeysResponse struct {
 
 func (x *WatchKeysResponse) Reset() {
 	*x = WatchKeysResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[24]
+	mi := &file_api_config_v1_config_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1700,7 +2291,7 @@ func (x *WatchKeysResponse) String() string {
 func (*WatchKeysResponse) ProtoMessage() {}
 
 func (x *WatchKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[24]
+	mi := &file_api_config_v1_config_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1713,7 +2304,7 @@ func (x *WatchKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchKeysResponse.ProtoReflect.Descriptor instead.
 func (*WatchKeysResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{24}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *WatchKeysResponse) GetType() WatchEventType {
@@ -1749,7 +2340,7 @@ type MachineTokenMeta struct {
 
 func (x *MachineTokenMeta) Reset() {
 	*x = MachineTokenMeta{}
-	mi := &file_api_config_v1_config_proto_msgTypes[25]
+	mi := &file_api_config_v1_config_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1761,7 +2352,7 @@ func (x *MachineTokenMeta) String() string {
 func (*MachineTokenMeta) ProtoMessage() {}
 
 func (x *MachineTokenMeta) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[25]
+	mi := &file_api_config_v1_config_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1774,7 +2365,7 @@ func (x *MachineTokenMeta) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MachineTokenMeta.ProtoReflect.Descriptor instead.
 func (*MachineTokenMeta) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{25}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *MachineTokenMeta) GetId() string {
@@ -1858,7 +2449,7 @@ type ListMachineTokensRequest struct {
 
 func (x *ListMachineTokensRequest) Reset() {
 	*x = ListMachineTokensRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[26]
+	mi := &file_api_config_v1_config_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1870,7 +2461,7 @@ func (x *ListMachineTokensRequest) String() string {
 func (*ListMachineTokensRequest) ProtoMessage() {}
 
 func (x *ListMachineTokensRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[26]
+	mi := &file_api_config_v1_config_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1883,7 +2474,7 @@ func (x *ListMachineTokensRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMachineTokensRequest.ProtoReflect.Descriptor instead.
 func (*ListMachineTokensRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{26}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListMachineTokensRequest) GetServiceName() string {
@@ -1910,7 +2501,7 @@ type ListMachineTokensResponse struct {
 
 func (x *ListMachineTokensResponse) Reset() {
 	*x = ListMachineTokensResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[27]
+	mi := &file_api_config_v1_config_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1922,7 +2513,7 @@ func (x *ListMachineTokensResponse) String() string {
 func (*ListMachineTokensResponse) ProtoMessage() {}
 
 func (x *ListMachineTokensResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[27]
+	mi := &file_api_config_v1_config_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1935,7 +2526,7 @@ func (x *ListMachineTokensResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMachineTokensResponse.ProtoReflect.Descriptor instead.
 func (*ListMachineTokensResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{27}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListMachineTokensResponse) GetTokens() []*MachineTokenMeta {
@@ -1961,7 +2552,7 @@ type IssueMachineTokenRequest struct {
 
 func (x *IssueMachineTokenRequest) Reset() {
 	*x = IssueMachineTokenRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[28]
+	mi := &file_api_config_v1_config_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1973,7 +2564,7 @@ func (x *IssueMachineTokenRequest) String() string {
 func (*IssueMachineTokenRequest) ProtoMessage() {}
 
 func (x *IssueMachineTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[28]
+	mi := &file_api_config_v1_config_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1986,7 +2577,7 @@ func (x *IssueMachineTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueMachineTokenRequest.ProtoReflect.Descriptor instead.
 func (*IssueMachineTokenRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{28}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *IssueMachineTokenRequest) GetServiceName() string {
@@ -2035,7 +2626,7 @@ type IssueMachineTokenResponse struct {
 
 func (x *IssueMachineTokenResponse) Reset() {
 	*x = IssueMachineTokenResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[29]
+	mi := &file_api_config_v1_config_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2047,7 +2638,7 @@ func (x *IssueMachineTokenResponse) String() string {
 func (*IssueMachineTokenResponse) ProtoMessage() {}
 
 func (x *IssueMachineTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[29]
+	mi := &file_api_config_v1_config_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2060,7 +2651,7 @@ func (x *IssueMachineTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueMachineTokenResponse.ProtoReflect.Descriptor instead.
 func (*IssueMachineTokenResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{29}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *IssueMachineTokenResponse) GetToken() string {
@@ -2086,7 +2677,7 @@ type RevokeMachineTokenRequest struct {
 
 func (x *RevokeMachineTokenRequest) Reset() {
 	*x = RevokeMachineTokenRequest{}
-	mi := &file_api_config_v1_config_proto_msgTypes[30]
+	mi := &file_api_config_v1_config_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2098,7 +2689,7 @@ func (x *RevokeMachineTokenRequest) String() string {
 func (*RevokeMachineTokenRequest) ProtoMessage() {}
 
 func (x *RevokeMachineTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[30]
+	mi := &file_api_config_v1_config_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2111,7 +2702,7 @@ func (x *RevokeMachineTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeMachineTokenRequest.ProtoReflect.Descriptor instead.
 func (*RevokeMachineTokenRequest) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{30}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RevokeMachineTokenRequest) GetId() string {
@@ -2129,7 +2720,7 @@ type RevokeMachineTokenResponse struct {
 
 func (x *RevokeMachineTokenResponse) Reset() {
 	*x = RevokeMachineTokenResponse{}
-	mi := &file_api_config_v1_config_proto_msgTypes[31]
+	mi := &file_api_config_v1_config_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2141,7 +2732,7 @@ func (x *RevokeMachineTokenResponse) String() string {
 func (*RevokeMachineTokenResponse) ProtoMessage() {}
 
 func (x *RevokeMachineTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_config_v1_config_proto_msgTypes[31]
+	mi := &file_api_config_v1_config_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2154,7 +2745,7 @@ func (x *RevokeMachineTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeMachineTokenResponse.ProtoReflect.Descriptor instead.
 func (*RevokeMachineTokenResponse) Descriptor() ([]byte, []int) {
-	return file_api_config_v1_config_proto_rawDescGZIP(), []int{31}
+	return file_api_config_v1_config_proto_rawDescGZIP(), []int{40}
 }
 
 var File_api_config_v1_config_proto protoreflect.FileDescriptor
@@ -2243,13 +2834,63 @@ const file_api_config_v1_config_proto_rawDesc = "" +
 	"\vdescription\x18\b \x01(\tR\vdescription\"\\\n" +
 	"\x0ePutKeyResponse\x12,\n" +
 	"\x05entry\x18\x01 \x01(\v2\x16.config.v1.ConfigEntryR\x05entry\x12\x1c\n" +
-	"\tunchanged\x18\x02 \x01(\bR\tunchanged\"|\n" +
+	"\tunchanged\x18\x02 \x01(\bR\tunchanged\"\xe5\x01\n" +
 	"\x10DeleteKeyRequest\x12$\n" +
 	"\tnamespace\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
 	"\venvironment\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +
-	"\x03key\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"-\n" +
+	"\x03key\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\x123\n" +
+	"\x11expected_entry_id\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02(\x00R\x0fexpectedEntryId\x122\n" +
+	"\x10expected_version\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\x0fexpectedVersion\"`\n" +
 	"\x11DeleteKeyResponse\x12\x18\n" +
-	"\adeleted\x18\x01 \x01(\bR\adeleted\"\x80\x01\n" +
+	"\adeleted\x18\x01 \x01(\bR\adeleted\x121\n" +
+	"\brecycled\x18\x02 \x01(\v2\x15.config.v1.DeletedKeyR\brecycled\"\xe6\x01\n" +
+	"\x11RecycleKeyRequest\x12$\n" +
+	"\tnamespace\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
+	"\venvironment\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +
+	"\x03key\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\x123\n" +
+	"\x11expected_entry_id\x18\x04 \x01(\x03B\a\xbaH\x04\"\x02 \x00R\x0fexpectedEntryId\x122\n" +
+	"\x10expected_version\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x0fexpectedVersion\"G\n" +
+	"\x12RecycleKeyResponse\x121\n" +
+	"\brecycled\x18\x01 \x01(\v2\x15.config.v1.DeletedKeyR\brecycled\"\xcb\x03\n" +
+	"\n" +
+	"DeletedKey\x12\x1f\n" +
+	"\vdeletion_id\x18\x01 \x01(\tR\n" +
+	"deletionId\x12\x19\n" +
+	"\bentry_id\x18\x02 \x01(\x03R\aentryId\x12\x1c\n" +
+	"\tnamespace\x18\x03 \x01(\tR\tnamespace\x12 \n" +
+	"\venvironment\x18\x04 \x01(\tR\venvironment\x12\x10\n" +
+	"\x03key\x18\x05 \x01(\tR\x03key\x12\x18\n" +
+	"\aversion\x18\x06 \x01(\x05R\aversion\x12\x1b\n" +
+	"\tis_secret\x18\a \x01(\bR\bisSecret\x12 \n" +
+	"\vdescription\x18\b \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"deleted_by\x18\t \x01(\tR\tdeletedBy\x129\n" +
+	"\n" +
+	"deleted_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tdeletedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12#\n" +
+	"\rhistory_count\x18\f \x01(\x05R\fhistoryCount\x12\x1c\n" +
+	"\tconflicts\x18\r \x01(\bR\tconflicts\"\x18\n" +
+	"\x16ListDeletedKeysRequest\"J\n" +
+	"\x17ListDeletedKeysResponse\x12/\n" +
+	"\aentries\x18\x01 \x03(\v2\x15.config.v1.DeletedKeyR\aentries\"\xad\x01\n" +
+	"\x18RestoreDeletedKeyRequest\x12'\n" +
+	"\vdeletion_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"deletionId\x12$\n" +
+	"\tnamespace\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
+	"\venvironment\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +
+	"\x03key\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"I\n" +
+	"\x19RestoreDeletedKeyResponse\x12,\n" +
+	"\x05entry\x18\x01 \x01(\v2\x16.config.v1.ConfigEntryR\x05entry\"\xab\x01\n" +
+	"\x16PurgeDeletedKeyRequest\x12'\n" +
+	"\vdeletion_id\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\n" +
+	"deletionId\x12$\n" +
+	"\tnamespace\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
+	"\venvironment\x18\x03 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +
+	"\x03key\x18\x04 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\x03key\"1\n" +
+	"\x17PurgeDeletedKeyResponse\x12\x16\n" +
+	"\x06purged\x18\x01 \x01(\bR\x06purged\"\x80\x01\n" +
 	"\x14ListRevisionsRequest\x12$\n" +
 	"\tnamespace\x18\x01 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\tnamespace\x12(\n" +
 	"\venvironment\x18\x02 \x01(\tB\x06\xbaH\x03\xc8\x01\x01R\venvironment\x12\x18\n" +
@@ -2326,14 +2967,19 @@ const file_api_config_v1_config_proto_rawDesc = "" +
 	"\x10MachineTokenRole\x12\"\n" +
 	"\x1eMACHINE_TOKEN_ROLE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aMACHINE_TOKEN_ROLE_SERVICE\x10\x01\x12\x1f\n" +
-	"\x1bMACHINE_TOKEN_ROLE_OPERATOR\x10\x022\xcb\b\n" +
+	"\x1bMACHINE_TOKEN_ROLE_OPERATOR\x10\x022\xb2\v\n" +
 	"\rConfigService\x12l\n" +
 	"\x15ListClientConnections\x12'.config.v1.ListClientConnectionsRequest\x1a(.config.v1.ListClientConnectionsResponse\"\x00\x12W\n" +
 	"\x0eListNamespaces\x12 .config.v1.ListNamespacesRequest\x1a!.config.v1.ListNamespacesResponse\"\x00\x12E\n" +
 	"\bListKeys\x12\x1a.config.v1.ListKeysRequest\x1a\x1b.config.v1.ListKeysResponse\"\x00\x12?\n" +
 	"\x06GetKey\x12\x18.config.v1.GetKeyRequest\x1a\x19.config.v1.GetKeyResponse\"\x00\x12?\n" +
 	"\x06PutKey\x12\x18.config.v1.PutKeyRequest\x1a\x19.config.v1.PutKeyResponse\"\x00\x12H\n" +
-	"\tDeleteKey\x12\x1b.config.v1.DeleteKeyRequest\x1a\x1c.config.v1.DeleteKeyResponse\"\x00\x12T\n" +
+	"\tDeleteKey\x12\x1b.config.v1.DeleteKeyRequest\x1a\x1c.config.v1.DeleteKeyResponse\"\x00\x12K\n" +
+	"\n" +
+	"RecycleKey\x12\x1c.config.v1.RecycleKeyRequest\x1a\x1d.config.v1.RecycleKeyResponse\"\x00\x12Z\n" +
+	"\x0fListDeletedKeys\x12!.config.v1.ListDeletedKeysRequest\x1a\".config.v1.ListDeletedKeysResponse\"\x00\x12`\n" +
+	"\x11RestoreDeletedKey\x12#.config.v1.RestoreDeletedKeyRequest\x1a$.config.v1.RestoreDeletedKeyResponse\"\x00\x12Z\n" +
+	"\x0fPurgeDeletedKey\x12!.config.v1.PurgeDeletedKeyRequest\x1a\".config.v1.PurgeDeletedKeyResponse\"\x00\x12T\n" +
 	"\rListRevisions\x12\x1f.config.v1.ListRevisionsRequest\x1a .config.v1.ListRevisionsResponse\"\x00\x12N\n" +
 	"\vGetRevision\x12\x1d.config.v1.GetRevisionRequest\x1a\x1e.config.v1.GetRevisionResponse\"\x00\x12E\n" +
 	"\bRollback\x12\x1a.config.v1.RollbackRequest\x1a\x1b.config.v1.RollbackResponse\"\x00\x12J\n" +
@@ -2357,7 +3003,7 @@ func file_api_config_v1_config_proto_rawDescGZIP() []byte {
 }
 
 var file_api_config_v1_config_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_api_config_v1_config_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_api_config_v1_config_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_api_config_v1_config_proto_goTypes = []any{
 	(ConfigFormat)(0),                     // 0: config.v1.ConfigFormat
 	(WatchEventType)(0),                   // 1: config.v1.WatchEventType
@@ -2379,83 +3025,106 @@ var file_api_config_v1_config_proto_goTypes = []any{
 	(*PutKeyResponse)(nil),                // 17: config.v1.PutKeyResponse
 	(*DeleteKeyRequest)(nil),              // 18: config.v1.DeleteKeyRequest
 	(*DeleteKeyResponse)(nil),             // 19: config.v1.DeleteKeyResponse
-	(*ListRevisionsRequest)(nil),          // 20: config.v1.ListRevisionsRequest
-	(*ListRevisionsResponse)(nil),         // 21: config.v1.ListRevisionsResponse
-	(*GetRevisionRequest)(nil),            // 22: config.v1.GetRevisionRequest
-	(*GetRevisionResponse)(nil),           // 23: config.v1.GetRevisionResponse
-	(*RollbackRequest)(nil),               // 24: config.v1.RollbackRequest
-	(*RollbackResponse)(nil),              // 25: config.v1.RollbackResponse
-	(*WatchKeysRequest)(nil),              // 26: config.v1.WatchKeysRequest
-	(*WatchKeysResponse)(nil),             // 27: config.v1.WatchKeysResponse
-	(*MachineTokenMeta)(nil),              // 28: config.v1.MachineTokenMeta
-	(*ListMachineTokensRequest)(nil),      // 29: config.v1.ListMachineTokensRequest
-	(*ListMachineTokensResponse)(nil),     // 30: config.v1.ListMachineTokensResponse
-	(*IssueMachineTokenRequest)(nil),      // 31: config.v1.IssueMachineTokenRequest
-	(*IssueMachineTokenResponse)(nil),     // 32: config.v1.IssueMachineTokenResponse
-	(*RevokeMachineTokenRequest)(nil),     // 33: config.v1.RevokeMachineTokenRequest
-	(*RevokeMachineTokenResponse)(nil),    // 34: config.v1.RevokeMachineTokenResponse
-	(*timestamppb.Timestamp)(nil),         // 35: google.protobuf.Timestamp
+	(*RecycleKeyRequest)(nil),             // 20: config.v1.RecycleKeyRequest
+	(*RecycleKeyResponse)(nil),            // 21: config.v1.RecycleKeyResponse
+	(*DeletedKey)(nil),                    // 22: config.v1.DeletedKey
+	(*ListDeletedKeysRequest)(nil),        // 23: config.v1.ListDeletedKeysRequest
+	(*ListDeletedKeysResponse)(nil),       // 24: config.v1.ListDeletedKeysResponse
+	(*RestoreDeletedKeyRequest)(nil),      // 25: config.v1.RestoreDeletedKeyRequest
+	(*RestoreDeletedKeyResponse)(nil),     // 26: config.v1.RestoreDeletedKeyResponse
+	(*PurgeDeletedKeyRequest)(nil),        // 27: config.v1.PurgeDeletedKeyRequest
+	(*PurgeDeletedKeyResponse)(nil),       // 28: config.v1.PurgeDeletedKeyResponse
+	(*ListRevisionsRequest)(nil),          // 29: config.v1.ListRevisionsRequest
+	(*ListRevisionsResponse)(nil),         // 30: config.v1.ListRevisionsResponse
+	(*GetRevisionRequest)(nil),            // 31: config.v1.GetRevisionRequest
+	(*GetRevisionResponse)(nil),           // 32: config.v1.GetRevisionResponse
+	(*RollbackRequest)(nil),               // 33: config.v1.RollbackRequest
+	(*RollbackResponse)(nil),              // 34: config.v1.RollbackResponse
+	(*WatchKeysRequest)(nil),              // 35: config.v1.WatchKeysRequest
+	(*WatchKeysResponse)(nil),             // 36: config.v1.WatchKeysResponse
+	(*MachineTokenMeta)(nil),              // 37: config.v1.MachineTokenMeta
+	(*ListMachineTokensRequest)(nil),      // 38: config.v1.ListMachineTokensRequest
+	(*ListMachineTokensResponse)(nil),     // 39: config.v1.ListMachineTokensResponse
+	(*IssueMachineTokenRequest)(nil),      // 40: config.v1.IssueMachineTokenRequest
+	(*IssueMachineTokenResponse)(nil),     // 41: config.v1.IssueMachineTokenResponse
+	(*RevokeMachineTokenRequest)(nil),     // 42: config.v1.RevokeMachineTokenRequest
+	(*RevokeMachineTokenResponse)(nil),    // 43: config.v1.RevokeMachineTokenResponse
+	(*timestamppb.Timestamp)(nil),         // 44: google.protobuf.Timestamp
 }
 var file_api_config_v1_config_proto_depIdxs = []int32{
 	0,  // 0: config.v1.ConfigEntry.format:type_name -> config.v1.ConfigFormat
-	35, // 1: config.v1.ConfigEntry.created_at:type_name -> google.protobuf.Timestamp
-	35, // 2: config.v1.ConfigEntry.updated_at:type_name -> google.protobuf.Timestamp
+	44, // 1: config.v1.ConfigEntry.created_at:type_name -> google.protobuf.Timestamp
+	44, // 2: config.v1.ConfigEntry.updated_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: config.v1.ConfigRevision.format:type_name -> config.v1.ConfigFormat
-	35, // 4: config.v1.ConfigRevision.created_at:type_name -> google.protobuf.Timestamp
+	44, // 4: config.v1.ConfigRevision.created_at:type_name -> google.protobuf.Timestamp
 	6,  // 5: config.v1.ClientConnection.targets:type_name -> config.v1.ConfigTarget
-	35, // 6: config.v1.ClientConnection.connected_at:type_name -> google.protobuf.Timestamp
-	35, // 7: config.v1.ClientConnection.last_read_at:type_name -> google.protobuf.Timestamp
-	35, // 8: config.v1.ClientConnection.last_watch_at:type_name -> google.protobuf.Timestamp
-	35, // 9: config.v1.ClientConnection.disconnected_at:type_name -> google.protobuf.Timestamp
+	44, // 6: config.v1.ClientConnection.connected_at:type_name -> google.protobuf.Timestamp
+	44, // 7: config.v1.ClientConnection.last_read_at:type_name -> google.protobuf.Timestamp
+	44, // 8: config.v1.ClientConnection.last_watch_at:type_name -> google.protobuf.Timestamp
+	44, // 9: config.v1.ClientConnection.disconnected_at:type_name -> google.protobuf.Timestamp
 	7,  // 10: config.v1.ListClientConnectionsResponse.connections:type_name -> config.v1.ClientConnection
 	5,  // 11: config.v1.ListNamespacesResponse.namespaces:type_name -> config.v1.NamespaceInfo
 	3,  // 12: config.v1.ListKeysResponse.entries:type_name -> config.v1.ConfigEntry
 	3,  // 13: config.v1.GetKeyResponse.entry:type_name -> config.v1.ConfigEntry
 	0,  // 14: config.v1.PutKeyRequest.format:type_name -> config.v1.ConfigFormat
 	3,  // 15: config.v1.PutKeyResponse.entry:type_name -> config.v1.ConfigEntry
-	4,  // 16: config.v1.ListRevisionsResponse.revisions:type_name -> config.v1.ConfigRevision
-	4,  // 17: config.v1.GetRevisionResponse.revision:type_name -> config.v1.ConfigRevision
-	3,  // 18: config.v1.RollbackResponse.entry:type_name -> config.v1.ConfigEntry
-	1,  // 19: config.v1.WatchKeysResponse.type:type_name -> config.v1.WatchEventType
-	3,  // 20: config.v1.WatchKeysResponse.entry:type_name -> config.v1.ConfigEntry
-	35, // 21: config.v1.MachineTokenMeta.created_at:type_name -> google.protobuf.Timestamp
-	35, // 22: config.v1.MachineTokenMeta.revoked_at:type_name -> google.protobuf.Timestamp
-	35, // 23: config.v1.MachineTokenMeta.last_used_at:type_name -> google.protobuf.Timestamp
-	2,  // 24: config.v1.MachineTokenMeta.role:type_name -> config.v1.MachineTokenRole
-	28, // 25: config.v1.ListMachineTokensResponse.tokens:type_name -> config.v1.MachineTokenMeta
-	2,  // 26: config.v1.IssueMachineTokenRequest.role:type_name -> config.v1.MachineTokenRole
-	28, // 27: config.v1.IssueMachineTokenResponse.meta:type_name -> config.v1.MachineTokenMeta
-	8,  // 28: config.v1.ConfigService.ListClientConnections:input_type -> config.v1.ListClientConnectionsRequest
-	10, // 29: config.v1.ConfigService.ListNamespaces:input_type -> config.v1.ListNamespacesRequest
-	12, // 30: config.v1.ConfigService.ListKeys:input_type -> config.v1.ListKeysRequest
-	14, // 31: config.v1.ConfigService.GetKey:input_type -> config.v1.GetKeyRequest
-	16, // 32: config.v1.ConfigService.PutKey:input_type -> config.v1.PutKeyRequest
-	18, // 33: config.v1.ConfigService.DeleteKey:input_type -> config.v1.DeleteKeyRequest
-	20, // 34: config.v1.ConfigService.ListRevisions:input_type -> config.v1.ListRevisionsRequest
-	22, // 35: config.v1.ConfigService.GetRevision:input_type -> config.v1.GetRevisionRequest
-	24, // 36: config.v1.ConfigService.Rollback:input_type -> config.v1.RollbackRequest
-	26, // 37: config.v1.ConfigService.WatchKeys:input_type -> config.v1.WatchKeysRequest
-	29, // 38: config.v1.ConfigService.ListMachineTokens:input_type -> config.v1.ListMachineTokensRequest
-	31, // 39: config.v1.ConfigService.IssueMachineToken:input_type -> config.v1.IssueMachineTokenRequest
-	33, // 40: config.v1.ConfigService.RevokeMachineToken:input_type -> config.v1.RevokeMachineTokenRequest
-	9,  // 41: config.v1.ConfigService.ListClientConnections:output_type -> config.v1.ListClientConnectionsResponse
-	11, // 42: config.v1.ConfigService.ListNamespaces:output_type -> config.v1.ListNamespacesResponse
-	13, // 43: config.v1.ConfigService.ListKeys:output_type -> config.v1.ListKeysResponse
-	15, // 44: config.v1.ConfigService.GetKey:output_type -> config.v1.GetKeyResponse
-	17, // 45: config.v1.ConfigService.PutKey:output_type -> config.v1.PutKeyResponse
-	19, // 46: config.v1.ConfigService.DeleteKey:output_type -> config.v1.DeleteKeyResponse
-	21, // 47: config.v1.ConfigService.ListRevisions:output_type -> config.v1.ListRevisionsResponse
-	23, // 48: config.v1.ConfigService.GetRevision:output_type -> config.v1.GetRevisionResponse
-	25, // 49: config.v1.ConfigService.Rollback:output_type -> config.v1.RollbackResponse
-	27, // 50: config.v1.ConfigService.WatchKeys:output_type -> config.v1.WatchKeysResponse
-	30, // 51: config.v1.ConfigService.ListMachineTokens:output_type -> config.v1.ListMachineTokensResponse
-	32, // 52: config.v1.ConfigService.IssueMachineToken:output_type -> config.v1.IssueMachineTokenResponse
-	34, // 53: config.v1.ConfigService.RevokeMachineToken:output_type -> config.v1.RevokeMachineTokenResponse
-	41, // [41:54] is the sub-list for method output_type
-	28, // [28:41] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	22, // 16: config.v1.DeleteKeyResponse.recycled:type_name -> config.v1.DeletedKey
+	22, // 17: config.v1.RecycleKeyResponse.recycled:type_name -> config.v1.DeletedKey
+	44, // 18: config.v1.DeletedKey.deleted_at:type_name -> google.protobuf.Timestamp
+	44, // 19: config.v1.DeletedKey.expires_at:type_name -> google.protobuf.Timestamp
+	22, // 20: config.v1.ListDeletedKeysResponse.entries:type_name -> config.v1.DeletedKey
+	3,  // 21: config.v1.RestoreDeletedKeyResponse.entry:type_name -> config.v1.ConfigEntry
+	4,  // 22: config.v1.ListRevisionsResponse.revisions:type_name -> config.v1.ConfigRevision
+	4,  // 23: config.v1.GetRevisionResponse.revision:type_name -> config.v1.ConfigRevision
+	3,  // 24: config.v1.RollbackResponse.entry:type_name -> config.v1.ConfigEntry
+	1,  // 25: config.v1.WatchKeysResponse.type:type_name -> config.v1.WatchEventType
+	3,  // 26: config.v1.WatchKeysResponse.entry:type_name -> config.v1.ConfigEntry
+	44, // 27: config.v1.MachineTokenMeta.created_at:type_name -> google.protobuf.Timestamp
+	44, // 28: config.v1.MachineTokenMeta.revoked_at:type_name -> google.protobuf.Timestamp
+	44, // 29: config.v1.MachineTokenMeta.last_used_at:type_name -> google.protobuf.Timestamp
+	2,  // 30: config.v1.MachineTokenMeta.role:type_name -> config.v1.MachineTokenRole
+	37, // 31: config.v1.ListMachineTokensResponse.tokens:type_name -> config.v1.MachineTokenMeta
+	2,  // 32: config.v1.IssueMachineTokenRequest.role:type_name -> config.v1.MachineTokenRole
+	37, // 33: config.v1.IssueMachineTokenResponse.meta:type_name -> config.v1.MachineTokenMeta
+	8,  // 34: config.v1.ConfigService.ListClientConnections:input_type -> config.v1.ListClientConnectionsRequest
+	10, // 35: config.v1.ConfigService.ListNamespaces:input_type -> config.v1.ListNamespacesRequest
+	12, // 36: config.v1.ConfigService.ListKeys:input_type -> config.v1.ListKeysRequest
+	14, // 37: config.v1.ConfigService.GetKey:input_type -> config.v1.GetKeyRequest
+	16, // 38: config.v1.ConfigService.PutKey:input_type -> config.v1.PutKeyRequest
+	18, // 39: config.v1.ConfigService.DeleteKey:input_type -> config.v1.DeleteKeyRequest
+	20, // 40: config.v1.ConfigService.RecycleKey:input_type -> config.v1.RecycleKeyRequest
+	23, // 41: config.v1.ConfigService.ListDeletedKeys:input_type -> config.v1.ListDeletedKeysRequest
+	25, // 42: config.v1.ConfigService.RestoreDeletedKey:input_type -> config.v1.RestoreDeletedKeyRequest
+	27, // 43: config.v1.ConfigService.PurgeDeletedKey:input_type -> config.v1.PurgeDeletedKeyRequest
+	29, // 44: config.v1.ConfigService.ListRevisions:input_type -> config.v1.ListRevisionsRequest
+	31, // 45: config.v1.ConfigService.GetRevision:input_type -> config.v1.GetRevisionRequest
+	33, // 46: config.v1.ConfigService.Rollback:input_type -> config.v1.RollbackRequest
+	35, // 47: config.v1.ConfigService.WatchKeys:input_type -> config.v1.WatchKeysRequest
+	38, // 48: config.v1.ConfigService.ListMachineTokens:input_type -> config.v1.ListMachineTokensRequest
+	40, // 49: config.v1.ConfigService.IssueMachineToken:input_type -> config.v1.IssueMachineTokenRequest
+	42, // 50: config.v1.ConfigService.RevokeMachineToken:input_type -> config.v1.RevokeMachineTokenRequest
+	9,  // 51: config.v1.ConfigService.ListClientConnections:output_type -> config.v1.ListClientConnectionsResponse
+	11, // 52: config.v1.ConfigService.ListNamespaces:output_type -> config.v1.ListNamespacesResponse
+	13, // 53: config.v1.ConfigService.ListKeys:output_type -> config.v1.ListKeysResponse
+	15, // 54: config.v1.ConfigService.GetKey:output_type -> config.v1.GetKeyResponse
+	17, // 55: config.v1.ConfigService.PutKey:output_type -> config.v1.PutKeyResponse
+	19, // 56: config.v1.ConfigService.DeleteKey:output_type -> config.v1.DeleteKeyResponse
+	21, // 57: config.v1.ConfigService.RecycleKey:output_type -> config.v1.RecycleKeyResponse
+	24, // 58: config.v1.ConfigService.ListDeletedKeys:output_type -> config.v1.ListDeletedKeysResponse
+	26, // 59: config.v1.ConfigService.RestoreDeletedKey:output_type -> config.v1.RestoreDeletedKeyResponse
+	28, // 60: config.v1.ConfigService.PurgeDeletedKey:output_type -> config.v1.PurgeDeletedKeyResponse
+	30, // 61: config.v1.ConfigService.ListRevisions:output_type -> config.v1.ListRevisionsResponse
+	32, // 62: config.v1.ConfigService.GetRevision:output_type -> config.v1.GetRevisionResponse
+	34, // 63: config.v1.ConfigService.Rollback:output_type -> config.v1.RollbackResponse
+	36, // 64: config.v1.ConfigService.WatchKeys:output_type -> config.v1.WatchKeysResponse
+	39, // 65: config.v1.ConfigService.ListMachineTokens:output_type -> config.v1.ListMachineTokensResponse
+	41, // 66: config.v1.ConfigService.IssueMachineToken:output_type -> config.v1.IssueMachineTokenResponse
+	43, // 67: config.v1.ConfigService.RevokeMachineToken:output_type -> config.v1.RevokeMachineTokenResponse
+	51, // [51:68] is the sub-list for method output_type
+	34, // [34:51] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_api_config_v1_config_proto_init() }
@@ -2469,7 +3138,7 @@ func file_api_config_v1_config_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_config_v1_config_proto_rawDesc), len(file_api_config_v1_config_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   32,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

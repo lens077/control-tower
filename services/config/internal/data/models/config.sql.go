@@ -8,41 +8,66 @@ package models
 import (
 	"context"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
-const DeleteEntry = `-- name: DeleteEntry :execrows
-DELETE FROM config.entry
-WHERE namespace = $1
-  AND environment = $2
-  AND key = $3
+const GetDeletedEntryForUpdate = `-- name: GetDeletedEntryForUpdate :one
+SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by FROM config.entry
+WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+FOR UPDATE
 `
 
-type DeleteEntryParams struct {
+type GetDeletedEntryForUpdateParams struct {
+	DeletionID  *string
 	Namespace   string
 	Environment string
 	Key         string
 }
 
-// DeleteEntry
+// GetDeletedEntryForUpdate
 //
-//	DELETE FROM config.entry
-//	WHERE namespace = $1
-//	  AND environment = $2
-//	  AND key = $3
-func (q *Queries) DeleteEntry(ctx context.Context, arg DeleteEntryParams) (int64, error) {
-	result, err := q.db.Exec(ctx, DeleteEntry, arg.Namespace, arg.Environment, arg.Key)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected(), nil
+//	SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by FROM config.entry
+//	WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+//	  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+//	FOR UPDATE
+func (q *Queries) GetDeletedEntryForUpdate(ctx context.Context, arg GetDeletedEntryForUpdateParams) (ConfigEntry, error) {
+	row := q.db.QueryRow(ctx, GetDeletedEntryForUpdate,
+		arg.DeletionID,
+		arg.Namespace,
+		arg.Environment,
+		arg.Key,
+	)
+	var i ConfigEntry
+	err := row.Scan(
+		&i.ID,
+		&i.Namespace,
+		&i.Environment,
+		&i.Key,
+		&i.Format,
+		&i.Value,
+		&i.Version,
+		&i.IsSecret,
+		&i.Description,
+		&i.UpdatedBy,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
+	)
+	return i, err
 }
 
 const GetEntry = `-- name: GetEntry :one
-SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 FROM config.entry
 WHERE namespace = $1
   AND environment = $2
   AND key = $3
+  AND deleted_at IS NULL
 `
 
 type GetEntryParams struct {
@@ -53,11 +78,12 @@ type GetEntryParams struct {
 
 // GetEntry
 //
-//	SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+//	SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 //	FROM config.entry
 //	WHERE namespace = $1
 //	  AND environment = $2
 //	  AND key = $3
+//	  AND deleted_at IS NULL
 func (q *Queries) GetEntry(ctx context.Context, arg GetEntryParams) (ConfigEntry, error) {
 	row := q.db.QueryRow(ctx, GetEntry, arg.Namespace, arg.Environment, arg.Key)
 	var i ConfigEntry
@@ -74,16 +100,21 @@ func (q *Queries) GetEntry(ctx context.Context, arg GetEntryParams) (ConfigEntry
 		&i.UpdatedBy,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
 	)
 	return i, err
 }
 
 const GetEntryForUpdate = `-- name: GetEntryForUpdate :one
-SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 FROM config.entry
 WHERE namespace = $1
   AND environment = $2
   AND key = $3
+  AND deleted_at IS NULL
 FOR UPDATE
 `
 
@@ -95,11 +126,12 @@ type GetEntryForUpdateParams struct {
 
 // GetEntryForUpdate
 //
-//	SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+//	SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 //	FROM config.entry
 //	WHERE namespace = $1
 //	  AND environment = $2
 //	  AND key = $3
+//	  AND deleted_at IS NULL
 //	FOR UPDATE
 func (q *Queries) GetEntryForUpdate(ctx context.Context, arg GetEntryForUpdateParams) (ConfigEntry, error) {
 	row := q.db.QueryRow(ctx, GetEntryForUpdate, arg.Namespace, arg.Environment, arg.Key)
@@ -117,6 +149,10 @@ func (q *Queries) GetEntryForUpdate(ctx context.Context, arg GetEntryForUpdatePa
 		&i.UpdatedBy,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
 	)
 	return i, err
 }
@@ -158,7 +194,7 @@ func (q *Queries) GetRevisionByVersion(ctx context.Context, arg GetRevisionByVer
 const InsertEntry = `-- name: InsertEntry :one
 INSERT INTO config.entry (namespace, environment, key, format, value, version, is_secret, description, updated_by)
 VALUES ($1, $2, $3, $4, $5, 1, $6, $7, $8)
-RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 `
 
 type InsertEntryParams struct {
@@ -176,7 +212,7 @@ type InsertEntryParams struct {
 //
 //	INSERT INTO config.entry (namespace, environment, key, format, value, version, is_secret, description, updated_by)
 //	VALUES ($1, $2, $3, $4, $5, 1, $6, $7, $8)
-//	RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+//	RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 func (q *Queries) InsertEntry(ctx context.Context, arg InsertEntryParams) (ConfigEntry, error) {
 	row := q.db.QueryRow(ctx, InsertEntry,
 		arg.Namespace,
@@ -202,6 +238,10 @@ func (q *Queries) InsertEntry(ctx context.Context, arg InsertEntryParams) (Confi
 		&i.UpdatedBy,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
 	)
 	return i, err
 }
@@ -249,11 +289,85 @@ func (q *Queries) InsertRevision(ctx context.Context, arg InsertRevisionParams) 
 	return i, err
 }
 
+const ListDeletedEntries = `-- name: ListDeletedEntries :many
+SELECT id, namespace, environment, key, format, version, is_secret,
+       description, deleted_by, deleted_at, expires_at, deletion_id,
+       (SELECT COUNT(*)::int FROM config.revision WHERE entry_id = entry.id) AS history_count,
+       EXISTS (SELECT 1 FROM config.entry active WHERE active.namespace = entry.namespace AND active.environment = entry.environment
+           AND active.key = entry.key AND active.deleted_at IS NULL) AS conflicts
+FROM config.entry
+WHERE deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+ORDER BY expires_at, id
+`
+
+type ListDeletedEntriesRow struct {
+	ID           int64
+	Namespace    string
+	Environment  string
+	Key          string
+	Format       string
+	Version      int32
+	IsSecret     bool
+	Description  string
+	DeletedBy    string
+	DeletedAt    pgtype.Timestamptz
+	ExpiresAt    pgtype.Timestamptz
+	DeletionID   *string
+	HistoryCount int32
+	Conflicts    bool
+}
+
+// ListDeletedEntries
+//
+//	SELECT id, namespace, environment, key, format, version, is_secret,
+//	       description, deleted_by, deleted_at, expires_at, deletion_id,
+//	       (SELECT COUNT(*)::int FROM config.revision WHERE entry_id = entry.id) AS history_count,
+//	       EXISTS (SELECT 1 FROM config.entry active WHERE active.namespace = entry.namespace AND active.environment = entry.environment
+//	           AND active.key = entry.key AND active.deleted_at IS NULL) AS conflicts
+//	FROM config.entry
+//	WHERE deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+//	ORDER BY expires_at, id
+func (q *Queries) ListDeletedEntries(ctx context.Context) ([]ListDeletedEntriesRow, error) {
+	rows, err := q.db.Query(ctx, ListDeletedEntries)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDeletedEntriesRow
+	for rows.Next() {
+		var i ListDeletedEntriesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Namespace,
+			&i.Environment,
+			&i.Key,
+			&i.Format,
+			&i.Version,
+			&i.IsSecret,
+			&i.Description,
+			&i.DeletedBy,
+			&i.DeletedAt,
+			&i.ExpiresAt,
+			&i.DeletionID,
+			&i.HistoryCount,
+			&i.Conflicts,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const ListEntries = `-- name: ListEntries :many
 SELECT id, namespace, environment, key, format, version, is_secret, description, updated_by, created_at, updated_at
 FROM config.entry
 WHERE namespace = $1
   AND environment = $2
+  AND deleted_at IS NULL
   AND key LIKE $3 || '%'
 ORDER BY key
 `
@@ -284,6 +398,7 @@ type ListEntriesRow struct {
 //	FROM config.entry
 //	WHERE namespace = $1
 //	  AND environment = $2
+//	  AND deleted_at IS NULL
 //	  AND key LIKE $3 || '%'
 //	ORDER BY key
 func (q *Queries) ListEntries(ctx context.Context, arg ListEntriesParams) ([]ListEntriesRow, error) {
@@ -321,6 +436,7 @@ func (q *Queries) ListEntries(ctx context.Context, arg ListEntriesParams) ([]Lis
 const ListNamespaceEnvironments = `-- name: ListNamespaceEnvironments :many
 SELECT namespace, environment, COUNT(*)::int AS key_count
 FROM config.entry
+WHERE deleted_at IS NULL
 GROUP BY namespace, environment
 ORDER BY namespace, environment
 `
@@ -335,6 +451,7 @@ type ListNamespaceEnvironmentsRow struct {
 //
 //	SELECT namespace, environment, COUNT(*)::int AS key_count
 //	FROM config.entry
+//	WHERE deleted_at IS NULL
 //	GROUP BY namespace, environment
 //	ORDER BY namespace, environment
 func (q *Queries) ListNamespaceEnvironments(ctx context.Context) ([]ListNamespaceEnvironmentsRow, error) {
@@ -399,6 +516,159 @@ func (q *Queries) ListRevisions(ctx context.Context, entryID int64) ([]ConfigRev
 	return items, nil
 }
 
+const PurgeDeletedEntry = `-- name: PurgeDeletedEntry :execrows
+DELETE FROM config.entry
+WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+`
+
+type PurgeDeletedEntryParams struct {
+	DeletionID  *string
+	Namespace   string
+	Environment string
+	Key         string
+}
+
+// PurgeDeletedEntry
+//
+//	DELETE FROM config.entry
+//	WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+//	  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+func (q *Queries) PurgeDeletedEntry(ctx context.Context, arg PurgeDeletedEntryParams) (int64, error) {
+	result, err := q.db.Exec(ctx, PurgeDeletedEntry,
+		arg.DeletionID,
+		arg.Namespace,
+		arg.Environment,
+		arg.Key,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const PurgeExpiredEntries = `-- name: PurgeExpiredEntries :execrows
+DELETE FROM config.entry
+WHERE id IN (
+    SELECT id FROM config.entry WHERE deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+    ORDER BY expires_at, id LIMIT 100 FOR UPDATE SKIP LOCKED
+)
+AND deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+`
+
+// PurgeExpiredEntries
+//
+//	DELETE FROM config.entry
+//	WHERE id IN (
+//	    SELECT id FROM config.entry WHERE deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+//	    ORDER BY expires_at, id LIMIT 100 FOR UPDATE SKIP LOCKED
+//	)
+//	AND deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+func (q *Queries) PurgeExpiredEntries(ctx context.Context) (int64, error) {
+	result, err := q.db.Exec(ctx, PurgeExpiredEntries)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const RestoreDeletedEntry = `-- name: RestoreDeletedEntry :one
+UPDATE config.entry
+SET deleted_at = NULL, expires_at = NULL, deletion_id = NULL, deleted_by = ''
+WHERE id = $1 AND deletion_id = $2
+  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
+`
+
+type RestoreDeletedEntryParams struct {
+	ID         int64
+	DeletionID *string
+}
+
+// RestoreDeletedEntry
+//
+//	UPDATE config.entry
+//	SET deleted_at = NULL, expires_at = NULL, deletion_id = NULL, deleted_by = ''
+//	WHERE id = $1 AND deletion_id = $2
+//	  AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+//	RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
+func (q *Queries) RestoreDeletedEntry(ctx context.Context, arg RestoreDeletedEntryParams) (ConfigEntry, error) {
+	row := q.db.QueryRow(ctx, RestoreDeletedEntry, arg.ID, arg.DeletionID)
+	var i ConfigEntry
+	err := row.Scan(
+		&i.ID,
+		&i.Namespace,
+		&i.Environment,
+		&i.Key,
+		&i.Format,
+		&i.Value,
+		&i.Version,
+		&i.IsSecret,
+		&i.Description,
+		&i.UpdatedBy,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
+	)
+	return i, err
+}
+
+const SoftDeleteEntry = `-- name: SoftDeleteEntry :one
+WITH stamp AS (SELECT clock_timestamp() AS at)
+UPDATE config.entry
+SET deleted_at = stamp.at,
+    expires_at = stamp.at + INTERVAL '168 hours',
+    deletion_id = $1,
+    deleted_by = $2
+FROM stamp
+WHERE id = $3 AND deleted_at IS NULL
+RETURNING entry.id, entry.namespace, entry.environment, entry.key, entry.format, entry.value, entry.version, entry.is_secret, entry.description, entry.updated_by, entry.created_at, entry.updated_at, entry.deleted_at, entry.expires_at, entry.deletion_id, entry.deleted_by
+`
+
+type SoftDeleteEntryParams struct {
+	DeletionID *string
+	DeletedBy  string
+	ID         int64
+}
+
+// SoftDeleteEntry
+//
+//	WITH stamp AS (SELECT clock_timestamp() AS at)
+//	UPDATE config.entry
+//	SET deleted_at = stamp.at,
+//	    expires_at = stamp.at + INTERVAL '168 hours',
+//	    deletion_id = $1,
+//	    deleted_by = $2
+//	FROM stamp
+//	WHERE id = $3 AND deleted_at IS NULL
+//	RETURNING entry.id, entry.namespace, entry.environment, entry.key, entry.format, entry.value, entry.version, entry.is_secret, entry.description, entry.updated_by, entry.created_at, entry.updated_at, entry.deleted_at, entry.expires_at, entry.deletion_id, entry.deleted_by
+func (q *Queries) SoftDeleteEntry(ctx context.Context, arg SoftDeleteEntryParams) (ConfigEntry, error) {
+	row := q.db.QueryRow(ctx, SoftDeleteEntry, arg.DeletionID, arg.DeletedBy, arg.ID)
+	var i ConfigEntry
+	err := row.Scan(
+		&i.ID,
+		&i.Namespace,
+		&i.Environment,
+		&i.Key,
+		&i.Format,
+		&i.Value,
+		&i.Version,
+		&i.IsSecret,
+		&i.Description,
+		&i.UpdatedBy,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
+	)
+	return i, err
+}
+
 const UpdateEntry = `-- name: UpdateEntry :one
 UPDATE config.entry
 SET value       = $1,
@@ -408,8 +678,8 @@ SET value       = $1,
     description = $5,
     updated_by  = $6,
     updated_at  = now()
-WHERE id = $7
-RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+WHERE id = $7 AND deleted_at IS NULL
+RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 `
 
 type UpdateEntryParams struct {
@@ -432,8 +702,8 @@ type UpdateEntryParams struct {
 //	    description = $5,
 //	    updated_by  = $6,
 //	    updated_at  = now()
-//	WHERE id = $7
-//	RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+//	WHERE id = $7 AND deleted_at IS NULL
+//	RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 func (q *Queries) UpdateEntry(ctx context.Context, arg UpdateEntryParams) (ConfigEntry, error) {
 	row := q.db.QueryRow(ctx, UpdateEntry,
 		arg.Value,
@@ -458,6 +728,10 @@ func (q *Queries) UpdateEntry(ctx context.Context, arg UpdateEntryParams) (Confi
 		&i.UpdatedBy,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.ExpiresAt,
+		&i.DeletionID,
+		&i.DeletedBy,
 	)
 	return i, err
 }

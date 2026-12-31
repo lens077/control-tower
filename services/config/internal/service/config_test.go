@@ -128,8 +128,17 @@ func (r *putTrackingRepo) PutEntry(_ context.Context, in biz.PutParams) (*biz.Co
 	}, r.unchanged, nil
 }
 
-func (*putTrackingRepo) DeleteEntry(context.Context, string, string, string) (bool, error) {
-	return false, nil
+func (*putTrackingRepo) DeleteEntry(context.Context, biz.DeleteParams) (*biz.DeletedEntry, error) {
+	panic("unexpected delete")
+}
+func (*putTrackingRepo) ListDeletedEntries(context.Context) ([]*biz.DeletedEntry, error) {
+	panic("unexpected list")
+}
+func (*putTrackingRepo) RestoreDeletedEntry(context.Context, biz.RecycleTarget, func(*biz.ConfigEntry) error) (*biz.ConfigEntry, error) {
+	panic("unexpected restore")
+}
+func (*putTrackingRepo) PurgeDeletedEntry(context.Context, biz.RecycleTarget) error {
+	panic("unexpected purge")
 }
 
 func (*putTrackingRepo) ListRevisions(context.Context, string, string, string) ([]*biz.ConfigRevision, error) {
@@ -240,4 +249,21 @@ func TestRollbackMissingLockedEntryMapsToNotFound(t *testing.T) {
 	require.Error(t, err)
 	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
 	assert.Nil(t, response)
+}
+
+func TestRecycleKeyRejectsUnboundIdentityBeforePersistence(t *testing.T) {
+	svc := &ConfigService{uc: biz.NewConfigUseCase(&putTrackingRepo{}, nil, nil, zap.NewNop())}
+	for _, req := range []*v1.RecycleKeyRequest{
+		nil,
+		{},
+		{Namespace: "atlas", Environment: "dev", Key: "synthetic", ExpectedEntryId: 0, ExpectedVersion: 1},
+		{Namespace: "atlas", Environment: "dev", Key: "synthetic", ExpectedEntryId: 1, ExpectedVersion: 0},
+		{Namespace: "atlas", Environment: "dev", Key: "synthetic", ExpectedEntryId: -1, ExpectedVersion: 1},
+		{Namespace: "atlas", Environment: "dev", Key: "synthetic", ExpectedEntryId: 1, ExpectedVersion: -1},
+		{Namespace: "atlas", Environment: "dev", ExpectedEntryId: 1, ExpectedVersion: 1},
+	} {
+		_, err := svc.RecycleKey(context.Background(), req)
+		require.Error(t, err)
+		require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
+	}
 }

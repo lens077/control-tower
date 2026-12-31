@@ -50,8 +50,10 @@ func actor(ctx context.Context) string {
 
 func (s *ConfigService) toErr(err error) error {
 	switch {
-	case errors.Is(err, biz.ErrKeyNotFound), errors.Is(err, biz.ErrRevisionNotFound):
+	case errors.Is(err, biz.ErrKeyNotFound), errors.Is(err, biz.ErrRevisionNotFound), errors.Is(err, biz.ErrRecycleNotFound):
 		return connect.NewError(connect.CodeNotFound, err.Error()).WithCause(err)
+	case errors.Is(err, biz.ErrConfigConflict):
+		return connect.NewError(connect.CodeAlreadyExists, err.Error()).WithCause(err)
 	case errors.Is(err, biz.ErrInvalidFormat):
 		return connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	default:
@@ -171,11 +173,60 @@ func (s *ConfigService) PutKey(ctx context.Context, c *v1.PutKeyRequest) (*v1.Pu
 }
 
 func (s *ConfigService) DeleteKey(ctx context.Context, c *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error) {
-	ok, err := s.uc.DeleteKey(ctx, c.Namespace, c.Environment, c.Key)
+	e, err := s.uc.DeleteKey(ctx, biz.DeleteParams{Namespace: c.Namespace, Environment: c.Environment, Key: c.Key, Actor: actor(ctx), ExpectedEntryID: c.ExpectedEntryId, ExpectedVersion: c.ExpectedVersion})
 	if err != nil {
 		return nil, s.toErr(err)
 	}
-	return &v1.DeleteKeyResponse{Deleted: ok}, nil
+	if e == nil {
+		return &v1.DeleteKeyResponse{Deleted: false}, nil
+	}
+	return &v1.DeleteKeyResponse{Deleted: true, Recycled: toPBDeleted(e)}, nil
+}
+
+// RecycleKey is a distinct, fail-closed capability. It can never be dispatched
+// to an older server's destructive DeleteKey method. Check required binding even
+// when callers bypass the HTTP validation interceptor in tests or in-process use.
+func (s *ConfigService) RecycleKey(ctx context.Context, c *v1.RecycleKeyRequest) (*v1.RecycleKeyResponse, error) {
+	if c == nil || c.Namespace == "" || c.Environment == "" || c.Key == "" || c.ExpectedEntryId <= 0 || c.ExpectedVersion <= 0 {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "recycle requires exact key, entry ID and version")
+	}
+	e, err := s.uc.DeleteKey(ctx, biz.DeleteParams{Namespace: c.Namespace, Environment: c.Environment, Key: c.Key, Actor: actor(ctx), ExpectedEntryID: c.ExpectedEntryId, ExpectedVersion: c.ExpectedVersion})
+	if err != nil {
+		return nil, s.toErr(err)
+	}
+	if e == nil {
+		return nil, s.toErr(biz.ErrKeyNotFound)
+	}
+	return &v1.RecycleKeyResponse{Recycled: toPBDeleted(e)}, nil
+}
+
+func toPBDeleted(e *biz.DeletedEntry) *v1.DeletedKey {
+	return &v1.DeletedKey{DeletionId: e.DeletionID, EntryId: e.ID, Namespace: e.Namespace, Environment: e.Environment, Key: e.Key, Version: e.Version, HistoryCount: e.HistoryCount, IsSecret: e.IsSecret, Description: e.Description, DeletedBy: e.DeletedBy, DeletedAt: timestamppb.New(e.DeletedAt), ExpiresAt: timestamppb.New(e.ExpiresAt), Conflicts: e.Conflicts}
+}
+func (s *ConfigService) ListDeletedKeys(ctx context.Context, _ *v1.ListDeletedKeysRequest) (*v1.ListDeletedKeysResponse, error) {
+	items, err := s.uc.ListDeletedKeys(ctx)
+	if err != nil {
+		return nil, s.toErr(err)
+	}
+	pb := make([]*v1.DeletedKey, 0, len(items))
+	for _, item := range items {
+		pb = append(pb, toPBDeleted(item))
+	}
+	return &v1.ListDeletedKeysResponse{Entries: pb}, nil
+}
+func (s *ConfigService) RestoreDeletedKey(ctx context.Context, in *v1.RestoreDeletedKeyRequest) (*v1.RestoreDeletedKeyResponse, error) {
+	e, err := s.uc.RestoreDeletedKey(ctx, biz.RecycleTarget{DeletionID: in.DeletionId, Namespace: in.Namespace, Environment: in.Environment, Key: in.Key})
+	if err != nil {
+		return nil, s.toErr(err)
+	}
+	return &v1.RestoreDeletedKeyResponse{Entry: toPBEntry(e, true)}, nil
+}
+func (s *ConfigService) PurgeDeletedKey(ctx context.Context, in *v1.PurgeDeletedKeyRequest) (*v1.PurgeDeletedKeyResponse, error) {
+	err := s.uc.PurgeDeletedKey(ctx, biz.RecycleTarget{DeletionID: in.DeletionId, Namespace: in.Namespace, Environment: in.Environment, Key: in.Key})
+	if err != nil {
+		return nil, s.toErr(err)
+	}
+	return &v1.PurgeDeletedKeyResponse{Purged: true}, nil
 }
 
 func (s *ConfigService) ListRevisions(ctx context.Context, c *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error) {

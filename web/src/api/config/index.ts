@@ -29,6 +29,8 @@ export interface PutKeyInput {
   description?: string;
 }
 
+export interface RecycleTarget { deletionId: string; namespace: string; environment: string; key: string }
+
 export interface MachineTokenFilter {
   serviceName?: string;
   environment?: string;
@@ -97,8 +99,19 @@ export const configApi = {
       { signal },
     ),
 
-  deleteKey: (namespace: string, environment: string, key: string, signal?: AbortSignal) =>
-    client.deleteKey({ namespace, environment, key }, { signal }),
+  deleteKey: (namespace: string, environment: string, key: string, expectedEntryId = 0n, expectedVersion = 0, signal?: AbortSignal) =>
+    client.deleteKey({ namespace, environment, key, expectedEntryId, expectedVersion }, { signal }),
+
+  // Distinct RPC route; do not fall back to legacy DeleteKey even when the
+  // capability query succeeds and a subsequent request reaches an old replica.
+  recycleKey: (namespace: string, environment: string, key: string, expectedEntryId: bigint, expectedVersion: number, signal?: AbortSignal) =>
+    client.recycleKey({ namespace, environment, key, expectedEntryId, expectedVersion }, { signal }),
+
+  listDeletedKeys: (signal?: AbortSignal) => client.listDeletedKeys({}, { signal }),
+  restoreDeletedKey: (target: RecycleTarget, signal?: AbortSignal) =>
+    client.restoreDeletedKey(target, { signal }),
+  purgeDeletedKey: (target: RecycleTarget, signal?: AbortSignal) =>
+    client.purgeDeletedKey(target, { signal }),
 
   listRevisions: (namespace: string, environment: string, key: string, signal?: AbortSignal) =>
     client.listRevisions({ namespace, environment, key }, { signal }),

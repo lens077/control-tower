@@ -52,6 +52,7 @@ import { cloudTheme, defineCloudThemes } from "@/monaco-theme";
 import { useColorMode } from "@/styles/color-mode";
 import { keyframes } from "@emotion/react";
 import { envTone, font, fullscreenOverlay, grain, ground, hairline, ink, sp, state } from "@/styles/tokens";
+import { useRecycleToast, useRecycleList, invalidateConfig } from "@/components/RecycleToast";
 import { EnvBand } from "@/components/Explorer";
 
 const SearchSchema = z.object({
@@ -302,14 +303,23 @@ function EditPage() {
     save.mutate();
   };
 
+  const recycleList = useRecycleList();
+  const { showDeleted } = useRecycleToast();
+  const [deleteTarget, setDeleteTarget] = useState<{ namespace: string; environment: string; key: string; id: bigint; version: number } | null>(null);
+  const deleteOpen = Boolean(deleteTarget);
   const del = useMutation({
-    mutationFn: () => configApi.deleteKey(ns, env, key),
-    onSuccess: () => {
-      // 删除后没有东西可保存,别让离开拦截把用户困在这里
+    mutationFn: async () => {
+      const target = deleteTarget;
+      if (!target || !target.id || !recycleList.isSuccess) throw new Error(t("recycle.unavailable"));
+      const result = await configApi.recycleKey(target.namespace, target.environment, target.key, target.id, target.version);
+      if (!result.recycled) throw new Error(t("recycle.deleteUnconfirmed"));
+      return result.recycled;
+    },
+    onSuccess: (recycled) => {
+      setDeleteTarget(null);
       setDirty(false);
-      qc.invalidateQueries({ queryKey: ["listKeys"] });
-      // 删掉最后一个 key 时 namespace/environment 也会随之消失
-      qc.invalidateQueries({ queryKey: ["listNamespaces"] });
+      invalidateConfig(qc, recycled);
+      showDeleted(recycled);
       navigate({ to: "/" });
     },
   });
@@ -536,8 +546,8 @@ function EditPage() {
           <Button
             color="error"
             startIcon={<Trash2 size={15} />}
-            disabled={isNew || del.isPending}
-            onClick={() => del.mutate()}
+            disabled={isNew || del.isPending || !recycleList.isSuccess}
+            onClick={() => { const entry = data?.entry; if (!entry) return; del.reset(); setDeleteTarget({ namespace: ns, environment: env, key, id: entry.id, version: entry.version }); }}
           >
             {t("action.delete")}
           </Button>
@@ -695,6 +705,20 @@ function EditPage() {
       </Box>
 
       {/* 有未保存改动时的离开确认 */}
+      <Dialog open={deleteOpen} onClose={() => { if (!del.isPending) setDeleteTarget(null); }} fullWidth maxWidth="xs" aria-labelledby="delete-confirm-title">
+        <DialogTitle id="delete-confirm-title">{t("recycle.deleteTitle")}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{t("recycle.deleteBody", { count: deleteTarget?.version ?? 0 })}</DialogContentText>
+          <Box sx={{ p: sp[3], mt: sp[2], border: hairline, borderRadius: 1, bgcolor: ground.mist, overflowWrap: "anywhere" }}>
+            <Typography sx={{ fontFamily: font.mono, fontWeight: 600 }}>{deleteTarget?.namespace}/{deleteTarget?.environment}/{deleteTarget?.key}</Typography>
+            <Typography sx={{ color: ink.muted, fontSize: 12 }}>v{deleteTarget?.version} · {t("recycle.historyCount", { count: deleteTarget?.version ?? 0 })}</Typography>
+          </Box>
+          <Typography sx={{ color: ink.muted, mt: sp[2], fontSize: 12 }}>{t("recycle.deleteHint")}</Typography>
+          {del.isError && <Alert severity="error" sx={{ mt: sp[2] }}>{ConnectError.from(del.error).code === Code.Unimplemented ? t("recycle.routeUnavailable") : toAppError(del.error).message}</Alert>}
+        </DialogContent>
+        <DialogActions><Button autoFocus disabled={del.isPending} onClick={() => setDeleteTarget(null)}>{t("recycle.cancel")}</Button>
+        <Button color="error" variant="outlined" sx={{ color: state.danger }} disabled={del.isPending} onClick={() => del.mutate()}>{t("recycle.move")}</Button></DialogActions>
+      </Dialog>
       <Dialog open={blocker.status === "blocked"} onClose={() => blocker.reset?.()}>
         <DialogTitle>{t("edit.leave.title")}</DialogTitle>
         <DialogContent>

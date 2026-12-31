@@ -11,33 +11,35 @@ import (
 )
 
 type Querier interface {
-	//DeleteEntry
-	//
-	//  DELETE FROM config.entry
-	//  WHERE namespace = $1
-	//    AND environment = $2
-	//    AND key = $3
-	DeleteEntry(ctx context.Context, arg DeleteEntryParams) (int64, error)
 	//GetActiveMachineTokenByHash
 	//
 	//  SELECT id, service_name, environment, token_hash, allowed_namespaces, note, disabled, created_at, revoked_at, last_used_at, role FROM config.machine_token
 	//  WHERE token_hash = $1 AND NOT disabled
 	GetActiveMachineTokenByHash(ctx context.Context, tokenHash []byte) (ConfigMachineToken, error)
+	//GetDeletedEntryForUpdate
+	//
+	//  SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by FROM config.entry
+	//  WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+	//    AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+	//  FOR UPDATE
+	GetDeletedEntryForUpdate(ctx context.Context, arg GetDeletedEntryForUpdateParams) (ConfigEntry, error)
 	//GetEntry
 	//
-	//  SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+	//  SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 	//  FROM config.entry
 	//  WHERE namespace = $1
 	//    AND environment = $2
 	//    AND key = $3
+	//    AND deleted_at IS NULL
 	GetEntry(ctx context.Context, arg GetEntryParams) (ConfigEntry, error)
 	//GetEntryForUpdate
 	//
-	//  SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+	//  SELECT id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 	//  FROM config.entry
 	//  WHERE namespace = $1
 	//    AND environment = $2
 	//    AND key = $3
+	//    AND deleted_at IS NULL
 	//  FOR UPDATE
 	GetEntryForUpdate(ctx context.Context, arg GetEntryForUpdateParams) (ConfigEntry, error)
 	//GetMachineToken
@@ -55,7 +57,7 @@ type Querier interface {
 	//
 	//  INSERT INTO config.entry (namespace, environment, key, format, value, version, is_secret, description, updated_by)
 	//  VALUES ($1, $2, $3, $4, $5, 1, $6, $7, $8)
-	//  RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+	//  RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 	InsertEntry(ctx context.Context, arg InsertEntryParams) (ConfigEntry, error)
 	//InsertMachineToken
 	//
@@ -75,12 +77,24 @@ type Querier interface {
 	//    SELECT 1 FROM config.machine_token WHERE id = $1 AND NOT disabled
 	//  ) AS active
 	IsMachineTokenActive(ctx context.Context, id uuid.UUID) (bool, error)
+	//ListDeletedEntries
+	//
+	//  SELECT id, namespace, environment, key, format, version, is_secret,
+	//         description, deleted_by, deleted_at, expires_at, deletion_id,
+	//         (SELECT COUNT(*)::int FROM config.revision WHERE entry_id = entry.id) AS history_count,
+	//         EXISTS (SELECT 1 FROM config.entry active WHERE active.namespace = entry.namespace AND active.environment = entry.environment
+	//             AND active.key = entry.key AND active.deleted_at IS NULL) AS conflicts
+	//  FROM config.entry
+	//  WHERE deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+	//  ORDER BY expires_at, id
+	ListDeletedEntries(ctx context.Context) ([]ListDeletedEntriesRow, error)
 	//ListEntries
 	//
 	//  SELECT id, namespace, environment, key, format, version, is_secret, description, updated_by, created_at, updated_at
 	//  FROM config.entry
 	//  WHERE namespace = $1
 	//    AND environment = $2
+	//    AND deleted_at IS NULL
 	//    AND key LIKE $3 || '%'
 	//  ORDER BY key
 	ListEntries(ctx context.Context, arg ListEntriesParams) ([]ListEntriesRow, error)
@@ -95,6 +109,7 @@ type Querier interface {
 	//
 	//  SELECT namespace, environment, COUNT(*)::int AS key_count
 	//  FROM config.entry
+	//  WHERE deleted_at IS NULL
 	//  GROUP BY namespace, environment
 	//  ORDER BY namespace, environment
 	ListNamespaceEnvironments(ctx context.Context) ([]ListNamespaceEnvironmentsRow, error)
@@ -105,6 +120,29 @@ type Querier interface {
 	//  WHERE entry_id = $1
 	//  ORDER BY version DESC
 	ListRevisions(ctx context.Context, entryID int64) ([]ConfigRevision, error)
+	//PurgeDeletedEntry
+	//
+	//  DELETE FROM config.entry
+	//  WHERE deletion_id = $1 AND namespace = $2 AND environment = $3 AND key = $4
+	//    AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+	PurgeDeletedEntry(ctx context.Context, arg PurgeDeletedEntryParams) (int64, error)
+	//PurgeExpiredEntries
+	//
+	//  DELETE FROM config.entry
+	//  WHERE id IN (
+	//      SELECT id FROM config.entry WHERE deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+	//      ORDER BY expires_at, id LIMIT 100 FOR UPDATE SKIP LOCKED
+	//  )
+	//  AND deleted_at IS NOT NULL AND expires_at <= clock_timestamp()
+	PurgeExpiredEntries(ctx context.Context) (int64, error)
+	//RestoreDeletedEntry
+	//
+	//  UPDATE config.entry
+	//  SET deleted_at = NULL, expires_at = NULL, deletion_id = NULL, deleted_by = ''
+	//  WHERE id = $1 AND deletion_id = $2
+	//    AND deleted_at IS NOT NULL AND expires_at > clock_timestamp()
+	//  RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
+	RestoreDeletedEntry(ctx context.Context, arg RestoreDeletedEntryParams) (ConfigEntry, error)
 	//RevokeMachineToken
 	//
 	//  UPDATE config.machine_token
@@ -112,6 +150,18 @@ type Querier interface {
 	//  WHERE id = $1 AND NOT disabled
 	//  RETURNING id, service_name, environment, token_hash, allowed_namespaces, note, disabled, created_at, revoked_at, last_used_at, role
 	RevokeMachineToken(ctx context.Context, id uuid.UUID) (ConfigMachineToken, error)
+	//SoftDeleteEntry
+	//
+	//  WITH stamp AS (SELECT clock_timestamp() AS at)
+	//  UPDATE config.entry
+	//  SET deleted_at = stamp.at,
+	//      expires_at = stamp.at + INTERVAL '168 hours',
+	//      deletion_id = $1,
+	//      deleted_by = $2
+	//  FROM stamp
+	//  WHERE id = $3 AND deleted_at IS NULL
+	//  RETURNING entry.id, entry.namespace, entry.environment, entry.key, entry.format, entry.value, entry.version, entry.is_secret, entry.description, entry.updated_by, entry.created_at, entry.updated_at, entry.deleted_at, entry.expires_at, entry.deletion_id, entry.deleted_by
+	SoftDeleteEntry(ctx context.Context, arg SoftDeleteEntryParams) (ConfigEntry, error)
 	//TouchMachineTokenLastUsed
 	//
 	//  UPDATE config.machine_token SET last_used_at = now() WHERE id = $1
@@ -126,8 +176,8 @@ type Querier interface {
 	//      description = $5,
 	//      updated_by  = $6,
 	//      updated_at  = now()
-	//  WHERE id = $7
-	//  RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at
+	//  WHERE id = $7 AND deleted_at IS NULL
+	//  RETURNING id, namespace, environment, key, format, value, version, is_secret, description, updated_by, created_at, updated_at, deleted_at, expires_at, deletion_id, deleted_by
 	UpdateEntry(ctx context.Context, arg UpdateEntryParams) (ConfigEntry, error)
 }
 

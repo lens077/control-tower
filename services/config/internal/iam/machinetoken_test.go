@@ -158,6 +158,10 @@ func TestOperatorTokenProcedureAllowlist(t *testing.T) {
 	// 破坏性 procedure 仍仅限管理员 JWT。
 	for _, path := range []string{
 		"/config.v1.ConfigService/DeleteKey",
+		"/config.v1.ConfigService/RecycleKey",
+		"/config.v1.ConfigService/ListDeletedKeys",
+		"/config.v1.ConfigService/RestoreDeletedKey",
+		"/config.v1.ConfigService/PurgeDeletedKey",
 		"/config.v1.ConfigService/Rollback",
 		"/config.v1.ConfigService/ListClientConnections",
 	} {
@@ -179,4 +183,15 @@ func TestServiceTokenStillReadOnlyAfterOperator(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "service:order", p.Name)
 	assert.False(t, p.Scope.Operator)
+}
+
+func TestRecycleBinRequiresAdminForAllMachineRoles(t *testing.T) {
+	for _, operator := range []bool{false, true} {
+		scope := MachineScope{TokenID: "synthetic", Service: "test", Environment: "dev", Namespaces: []string{"*"}, Operator: operator}
+		a := &Authorizer{tokens: newFakeStore("ct_test_recycle", scope), log: zap.NewNop()}
+		for _, proc := range []string{"RecycleKey", "ListDeletedKeys", "RestoreDeletedKey", "PurgeDeletedKey"} {
+			rec, _ := doAuth(t, a, "ct_test_recycle", "/config.v1.ConfigService/"+proc)
+			require.Equal(t, http.StatusForbidden, rec.Code)
+		}
+	}
 }

@@ -16,6 +16,7 @@ import { Route as TokensRouteImport } from './routes/tokens'
 import { Route as WorkspaceIndexRouteImport } from './routes/_workspace/index'
 import { Route as WorkspaceEditRouteImport } from './routes/_workspace/edit'
 import { Route as WorkspaceHistoryRouteImport } from './routes/_workspace/history'
+import { Route as WorkspaceRecycleBinRouteImport } from './routes/_workspace/recycle-bin'
 import { Route as CallbackIndexRouteImport } from './routes/callback/index'
 
 const WorkspaceRoute = WorkspaceRouteImport.update({
@@ -52,6 +53,11 @@ const WorkspaceHistoryRoute = WorkspaceHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => WorkspaceRoute,
 } as any)
+const WorkspaceRecycleBinRoute = WorkspaceRecycleBinRouteImport.update({
+  id: '/recycle-bin',
+  path: '/recycle-bin',
+  getParentRoute: () => WorkspaceRoute,
+} as any)
 const CallbackIndexRoute = CallbackIndexRouteImport.update({
   id: '/callback/',
   path: '/callback/',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/tokens': typeof TokensRoute
   '/edit': typeof WorkspaceEditRoute
   '/history': typeof WorkspaceHistoryRoute
+  '/recycle-bin': typeof WorkspaceRecycleBinRoute
   '/callback/': typeof CallbackIndexRoute
 }
 export interface FileRoutesByTo {
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/tokens': typeof TokensRoute
   '/edit': typeof WorkspaceEditRoute
   '/history': typeof WorkspaceHistoryRoute
+  '/recycle-bin': typeof WorkspaceRecycleBinRoute
   '/': typeof WorkspaceIndexRoute
   '/callback': typeof CallbackIndexRoute
 }
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/tokens': typeof TokensRoute
   '/_workspace/edit': typeof WorkspaceEditRoute
   '/_workspace/history': typeof WorkspaceHistoryRoute
+  '/_workspace/recycle-bin': typeof WorkspaceRecycleBinRoute
   '/_workspace/': typeof WorkspaceIndexRoute
   '/callback/': typeof CallbackIndexRoute
 }
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/tokens'
     | '/edit'
     | '/history'
+    | '/recycle-bin'
     | '/callback/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
     | '/tokens'
     | '/edit'
     | '/history'
+    | '/recycle-bin'
     | '/'
     | '/callback'
   id:
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/tokens'
     | '/_workspace/edit'
     | '/_workspace/history'
+    | '/_workspace/recycle-bin'
     | '/_workspace/'
     | '/callback/'
   fileRoutesById: FileRoutesById
@@ -177,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceHistoryRouteImport
       parentRoute: typeof WorkspaceRoute
     }
+    '/_workspace/recycle-bin': {
+      id: '/_workspace/recycle-bin'
+      path: '/recycle-bin'
+      fullPath: '/recycle-bin'
+      preLoaderRoute: typeof WorkspaceRecycleBinRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
     '/callback/': {
       id: '/callback/'
       path: '/callback'
@@ -190,12 +209,14 @@ declare module '@tanstack/react-router' {
 interface WorkspaceRouteChildren {
   WorkspaceEditRoute: typeof WorkspaceEditRoute
   WorkspaceHistoryRoute: typeof WorkspaceHistoryRoute
+  WorkspaceRecycleBinRoute: typeof WorkspaceRecycleBinRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceEditRoute: WorkspaceEditRoute,
   WorkspaceHistoryRoute: WorkspaceHistoryRoute,
+  WorkspaceRecycleBinRoute: WorkspaceRecycleBinRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
 }
 

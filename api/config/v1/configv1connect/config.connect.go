@@ -38,6 +38,17 @@ const (
 	ConfigServicePutKeyProcedure = "/config.v1.ConfigService/PutKey"
 	// ConfigServiceDeleteKeyProcedure is the procedure name of the ConfigService's DeleteKey RPC.
 	ConfigServiceDeleteKeyProcedure = "/config.v1.ConfigService/DeleteKey"
+	// ConfigServiceRecycleKeyProcedure is the procedure name of the ConfigService's RecycleKey RPC.
+	ConfigServiceRecycleKeyProcedure = "/config.v1.ConfigService/RecycleKey"
+	// ConfigServiceListDeletedKeysProcedure is the procedure name of the ConfigService's
+	// ListDeletedKeys RPC.
+	ConfigServiceListDeletedKeysProcedure = "/config.v1.ConfigService/ListDeletedKeys"
+	// ConfigServiceRestoreDeletedKeyProcedure is the procedure name of the ConfigService's
+	// RestoreDeletedKey RPC.
+	ConfigServiceRestoreDeletedKeyProcedure = "/config.v1.ConfigService/RestoreDeletedKey"
+	// ConfigServicePurgeDeletedKeyProcedure is the procedure name of the ConfigService's
+	// PurgeDeletedKey RPC.
+	ConfigServicePurgeDeletedKeyProcedure = "/config.v1.ConfigService/PurgeDeletedKey"
 	// ConfigServiceListRevisionsProcedure is the procedure name of the ConfigService's ListRevisions
 	// RPC.
 	ConfigServiceListRevisionsProcedure = "/config.v1.ConfigService/ListRevisions"
@@ -99,6 +110,34 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_api_config_v1_config_proto.Services().ByName("ConfigService").Methods().ByName("DeleteKey"),
 			Procedure:  ConfigServiceDeleteKeyProcedure,
+		}
+	})
+	configServiceRecycleKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_config_v1_config_proto.Services().ByName("ConfigService").Methods().ByName("RecycleKey"),
+			Procedure:  ConfigServiceRecycleKeyProcedure,
+		}
+	})
+	configServiceListDeletedKeysSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_config_v1_config_proto.Services().ByName("ConfigService").Methods().ByName("ListDeletedKeys"),
+			Procedure:  ConfigServiceListDeletedKeysProcedure,
+		}
+	})
+	configServiceRestoreDeletedKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_config_v1_config_proto.Services().ByName("ConfigService").Methods().ByName("RestoreDeletedKey"),
+			Procedure:  ConfigServiceRestoreDeletedKeyProcedure,
+		}
+	})
+	configServicePurgeDeletedKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_api_config_v1_config_proto.Services().ByName("ConfigService").Methods().ByName("PurgeDeletedKey"),
+			Procedure:  ConfigServicePurgeDeletedKeyProcedure,
 		}
 	})
 	configServiceListRevisionsSpec = sync.OnceValue(func() connect.Spec {
@@ -167,8 +206,14 @@ type ConfigServiceClient interface {
 	GetKey(context.Context, *v1.GetKeyRequest) (*v1.GetKeyResponse, error)
 	// 创建或更新 key,产生一条新的版本记录;服务端按 format 校验语法。
 	PutKey(context.Context, *v1.PutKeyRequest) (*v1.PutKeyResponse, error)
-	// 删除 key(连同其历史)。
+	// 将 key 及其历史移至回收站，默认保留七天；管理员专用。
 	DeleteKey(context.Context, *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error)
+	// 明确的可恢复删除协议；新版 UI 只调用此方法，旧服务不存在此路由。
+	RecycleKey(context.Context, *v1.RecycleKeyRequest) (*v1.RecycleKeyResponse, error)
+	// 回收站管理仅限管理员；机器 token 无此权限。
+	ListDeletedKeys(context.Context, *v1.ListDeletedKeysRequest) (*v1.ListDeletedKeysResponse, error)
+	RestoreDeletedKey(context.Context, *v1.RestoreDeletedKeyRequest) (*v1.RestoreDeletedKeyResponse, error)
+	PurgeDeletedKey(context.Context, *v1.PurgeDeletedKeyRequest) (*v1.PurgeDeletedKeyResponse, error)
 	// 列出某 key 的版本历史。
 	ListRevisions(context.Context, *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error)
 	// 取某个历史版本的值。
@@ -227,8 +272,14 @@ type ConfigServiceHandler interface {
 	GetKey(context.Context, *v1.GetKeyRequest) (*v1.GetKeyResponse, error)
 	// 创建或更新 key,产生一条新的版本记录;服务端按 format 校验语法。
 	PutKey(context.Context, *v1.PutKeyRequest) (*v1.PutKeyResponse, error)
-	// 删除 key(连同其历史)。
+	// 将 key 及其历史移至回收站，默认保留七天；管理员专用。
 	DeleteKey(context.Context, *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error)
+	// 明确的可恢复删除协议；新版 UI 只调用此方法，旧服务不存在此路由。
+	RecycleKey(context.Context, *v1.RecycleKeyRequest) (*v1.RecycleKeyResponse, error)
+	// 回收站管理仅限管理员；机器 token 无此权限。
+	ListDeletedKeys(context.Context, *v1.ListDeletedKeysRequest) (*v1.ListDeletedKeysResponse, error)
+	RestoreDeletedKey(context.Context, *v1.RestoreDeletedKeyRequest) (*v1.RestoreDeletedKeyResponse, error)
+	PurgeDeletedKey(context.Context, *v1.PurgeDeletedKeyRequest) (*v1.PurgeDeletedKeyResponse, error)
 	// 列出某 key 的版本历史。
 	ListRevisions(context.Context, *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error)
 	// 取某个历史版本的值。
@@ -257,6 +308,10 @@ func RegisterConfigServiceHandler(server *connect.Server, svc ConfigServiceHandl
 		connect.Method{Spec: configServiceGetKeySpec(), Handler: adapter.getKey},
 		connect.Method{Spec: configServicePutKeySpec(), Handler: adapter.putKey},
 		connect.Method{Spec: configServiceDeleteKeySpec(), Handler: adapter.deleteKey},
+		connect.Method{Spec: configServiceRecycleKeySpec(), Handler: adapter.recycleKey},
+		connect.Method{Spec: configServiceListDeletedKeysSpec(), Handler: adapter.listDeletedKeys},
+		connect.Method{Spec: configServiceRestoreDeletedKeySpec(), Handler: adapter.restoreDeletedKey},
+		connect.Method{Spec: configServicePurgeDeletedKeySpec(), Handler: adapter.purgeDeletedKey},
 		connect.Method{Spec: configServiceListRevisionsSpec(), Handler: adapter.listRevisions},
 		connect.Method{Spec: configServiceGetRevisionSpec(), Handler: adapter.getRevision},
 		connect.Method{Spec: configServiceRollbackSpec(), Handler: adapter.rollback},
@@ -307,6 +362,22 @@ func (UnimplementedConfigServiceHandler) PutKey(context.Context, *v1.PutKeyReque
 
 func (UnimplementedConfigServiceHandler) DeleteKey(context.Context, *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "config.v1.ConfigService.DeleteKey is not implemented")
+}
+
+func (UnimplementedConfigServiceHandler) RecycleKey(context.Context, *v1.RecycleKeyRequest) (*v1.RecycleKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "config.v1.ConfigService.RecycleKey is not implemented")
+}
+
+func (UnimplementedConfigServiceHandler) ListDeletedKeys(context.Context, *v1.ListDeletedKeysRequest) (*v1.ListDeletedKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "config.v1.ConfigService.ListDeletedKeys is not implemented")
+}
+
+func (UnimplementedConfigServiceHandler) RestoreDeletedKey(context.Context, *v1.RestoreDeletedKeyRequest) (*v1.RestoreDeletedKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "config.v1.ConfigService.RestoreDeletedKey is not implemented")
+}
+
+func (UnimplementedConfigServiceHandler) PurgeDeletedKey(context.Context, *v1.PurgeDeletedKeyRequest) (*v1.PurgeDeletedKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "config.v1.ConfigService.PurgeDeletedKey is not implemented")
 }
 
 func (UnimplementedConfigServiceHandler) ListRevisions(context.Context, *v1.ListRevisionsRequest) (*v1.ListRevisionsResponse, error) {
@@ -384,6 +455,38 @@ func (c *configServiceClient) PutKey(ctx context.Context, req *v1.PutKeyRequest)
 func (c *configServiceClient) DeleteKey(ctx context.Context, req *v1.DeleteKeyRequest) (*v1.DeleteKeyResponse, error) {
 	var res v1.DeleteKeyResponse
 	if err := c.client.CallUnary(ctx, configServiceDeleteKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *configServiceClient) RecycleKey(ctx context.Context, req *v1.RecycleKeyRequest) (*v1.RecycleKeyResponse, error) {
+	var res v1.RecycleKeyResponse
+	if err := c.client.CallUnary(ctx, configServiceRecycleKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *configServiceClient) ListDeletedKeys(ctx context.Context, req *v1.ListDeletedKeysRequest) (*v1.ListDeletedKeysResponse, error) {
+	var res v1.ListDeletedKeysResponse
+	if err := c.client.CallUnary(ctx, configServiceListDeletedKeysSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *configServiceClient) RestoreDeletedKey(ctx context.Context, req *v1.RestoreDeletedKeyRequest) (*v1.RestoreDeletedKeyResponse, error) {
+	var res v1.RestoreDeletedKeyResponse
+	if err := c.client.CallUnary(ctx, configServiceRestoreDeletedKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *configServiceClient) PurgeDeletedKey(ctx context.Context, req *v1.PurgeDeletedKeyRequest) (*v1.PurgeDeletedKeyResponse, error) {
+	var res v1.PurgeDeletedKeyResponse
+	if err := c.client.CallUnary(ctx, configServicePurgeDeletedKeySpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -513,6 +616,54 @@ func (h configServiceHandler) deleteKey(ctx context.Context, _ connect.Spec, str
 		return err
 	}
 	res, err := h.svc.DeleteKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h configServiceHandler) recycleKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RecycleKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RecycleKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h configServiceHandler) listDeletedKeys(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListDeletedKeysRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListDeletedKeys(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h configServiceHandler) restoreDeletedKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RestoreDeletedKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RestoreDeletedKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h configServiceHandler) purgeDeletedKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.PurgeDeletedKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.PurgeDeletedKey(ctx, &req)
 	if err != nil {
 		return err
 	}
