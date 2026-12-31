@@ -80,6 +80,8 @@ type PutParams struct {
 	Author      string
 	// ForceRevision 仅用于明确的历史回滚操作，普通保存无变化时不生成版本。
 	ForceRevision bool
+	// RollbackEntryID 绑定读取的历史版本所属条目，避免并发删除重建后覆盖新条目。
+	RollbackEntryID int64
 }
 
 // ConfigRepo 数据访问接口(由 data 层实现)
@@ -183,14 +185,15 @@ func (uc *ConfigUseCase) Rollback(ctx context.Context, namespace, environment, k
 		comment = fmt.Sprintf("rollback to v%d", version)
 	}
 	entry, _, err := uc.PutKey(ctx, PutParams{
-		Namespace:     namespace,
-		Environment:   environment,
-		Key:           key,
-		Format:        rev.Format,
-		Value:         rev.Value,
-		Comment:       comment,
-		Author:        author,
-		ForceRevision: true,
+		Namespace:       namespace,
+		Environment:     environment,
+		Key:             key,
+		Format:          rev.Format,
+		Value:           rev.Value,
+		Comment:         comment,
+		Author:          author,
+		ForceRevision:   true,
+		RollbackEntryID: rev.EntryID,
 	})
 	return entry, err
 }
