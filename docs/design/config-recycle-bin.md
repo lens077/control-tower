@@ -1,6 +1,6 @@
 # 配置删除、撤销与回收站
 
-**用户确认**：2026-12-29 17:53 默认保留七天、可恢复、二次确认、可关闭的立即撤销。设计基准：原项目 `.project/design/config-recycle-bin-2026-12-29/index.html`。本实现分支在独立 worktree 开发，**未发布、未迁移生产库、未启用生产清扫**。
+**用户确认**：2026-12-29 17:53 默认保留七天、可恢复、二次确认、可关闭的立即撤销。设计基准：原项目 `.project/design/config-recycle-bin-2026-12-29/index.html`。已合并 PR #4，并于 2027-01-01 00:03（UTC+8）按用户授权迁移生产数据库、上线配置服务及 Web 并启用七天到期清扫。
 
 ## 契约与不变式
 
@@ -29,3 +29,9 @@
 - Watch 流：独立测试使用真实 PostgreSQL LISTEN/NOTIFY 和实际 Connect WatchKeys 长流，验证 SNAPSHOT → DELETE（无值）→ GetKey NotFound → 恢复 PUT（同一 v2 与原值）；真实 stream 与合成仓库版本均已纳入隔离脚本。
 - 服务层：独立测试服务使用真实 Connect API、实际仓库/DB；浏览器登录为仅测试可用的合成 OIDC，不连接真实 Casdoor。6 组浏览器行为、13 张截图（含新版列表探测成功后切到旧服务的失败关闭反例），0 pageerror、浅深 1440×900 与窄屏 390×844，含取消、软删、撤销、回收恢复、冲突拒绝、永久删除、真实过期隐藏与 secret 脱敏、搜索。跨版本反例在独立旧路由 mux 上收到 404，证明旧硬删除调用 0 次，独立数据库原 entry 身份、值、metadata、时间戳及 revision 全部不变；旧版无 RecycleKey 路由。截图保存 `.scratch/recycle-bin-evidence/`。
 - 真实环境 e2e 源码已同步确认与清理步骤，但没有执行；任何操作生产需另授权。不能从本地测试推断真实身份、下游应用热加载与生产迁移均已验收。
+
+## 生产迁移验收（2027-01-01）
+
+- 旧配置服务停止后，仅备份共享数据库的 config schema 及 Goose 版本表，校验 TOC 与摘要；未重导入数据。Goose 3→4，42 条有效配置、202 条历史、52 个机器令牌保留；3 个回收索引和 revision FK 存在。
+- 配置服务与 Web 按 PR #5 main commit `0646240` 的镜像固定摘要上线，两个 Deployment 均就绪。生产 `CONFIG_RECYCLE_PURGE_ENABLED=true`，开发环境默认关闭。查询到 0 个已过期回收条目，因此此次没有实际删除记录。
+- 公网 healthz 与 Web 200；使用现有 operator token 只读获取网关配置 version 9 成功；未变更网关、未启用全局 Argo CD 或写入真实配置作为测试。

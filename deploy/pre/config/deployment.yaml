@@ -22,9 +22,11 @@ spec:
         - name: tcr-pull
       containers:
         - name: config-center
-          image: ccr.ccs.tencentyun.com/sumery/control-tower-config:0.4.3@sha256:1902f8672e830ed96f9aebf6e3d37e4570ff124dd5b3f39622f3fcdee359c6ab
+          image: ccr.ccs.tencentyun.com/sumery/control-tower-config:sha-0646240@sha256:945c9cd2dbff33859cb93c6469661efaa7dae6f7068a3997f4bfdfae7a99dd83
           imagePullPolicy: Always
           env:
+            - name: CONFIG_RECYCLE_PURGE_ENABLED
+              value: "true"
             # 关闭应用内的 Log 导出器，只保留 Trace 和 Metric。
             # 日志输出到 stdout，由部署在 k8s 的 Fluent Bit 统一采集
             - name: OTEL_LOGS_EXPORTER
