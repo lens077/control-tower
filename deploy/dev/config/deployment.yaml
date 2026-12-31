@@ -25,6 +25,8 @@ spec:
           image: ccr.ccs.tencentyun.com/sumery/control-tower-config:0.2.11
           imagePullPolicy: Always
           env:
+            - name: CONFIG_RECYCLE_PURGE_ENABLED
+              value: "false"
             # 关闭应用内的 Log 导出器，只保留 Trace 和 Metric。
             # 日志输出到 stdout，由部署在 k8s 的 Fluent Bit 统一采集
             - name: OTEL_LOGS_EXPORTER

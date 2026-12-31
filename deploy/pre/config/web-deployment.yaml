@@ -24,7 +24,7 @@ spec:
         - name: tcr-pull
       containers:
         - name: config-center-web
-          image: ccr.ccs.tencentyun.com/sumery/control-tower-config-web:0.4.3@sha256:d5d8de95497bbab095863b32a62cf5042bde3b0f6b18f8fece824d8fc16b78d0
+          image: ccr.ccs.tencentyun.com/sumery/control-tower-config-web:sha-0646240@sha256:073b408a095c77a354194b97e8003f24f7932bc6d6dc81bd743f8379853100a0
           imagePullPolicy: Always
           ports:
             - name: http

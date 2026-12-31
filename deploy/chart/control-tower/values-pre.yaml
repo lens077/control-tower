@@ -2,8 +2,10 @@
 # 镜像 tag 由 CI 在发布 tag（X.Y.Z）时回写，不要手改成 dev/latest。
 environment: pre
 config:
+  # 生产回收站迁移 v4 已完成；仅启用 config 服务和过期墓碑清扫。
+  recyclePurgeEnabled: true
   image:
-    tag: 0.4.3@sha256:1902f8672e830ed96f9aebf6e3d37e4570ff124dd5b3f39622f3fcdee359c6ab
+    tag: sha-0646240@sha256:945c9cd2dbff33859cb93c6469661efaa7dae6f7068a3997f4bfdfae7a99dd83
   hosts:
     web: [config.dev.test, config.apikv.com]
     api: [config-api.dev.test, config-api.apikv.com]
@@ -13,8 +15,8 @@ configWeb:
   image:
     # 固定 digest：TCR 个人版后端 COS blob 重定向可能返回 http://，被 containerd 2.3.9
     # destination policy 拒绝；固定 digest 后集群内 Spegel P2P 可直接命中，无需回源。
-    # 与现役 0.4.3 缓存镜像一致（sha256:d5d8de95…），CI 发布回写 tag 时需同步更新 digest。
-    tag: 0.4.3@sha256:d5d8de95497bbab095863b32a62cf5042bde3b0f6b18f8fece824d8fc16b78d0
+    # 使用实测上线的固定摘要；CI 发布回写 tag 时需同步更新 digest。
+    tag: sha-0646240@sha256:073b408a095c77a354194b97e8003f24f7932bc6d6dc81bd743f8379853100a0
   apiUrl: https://config-api.apikv.com
 gateway:
   image:
