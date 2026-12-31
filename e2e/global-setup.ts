@@ -2,75 +2,38 @@ import { chromium, type FullConfig, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { CONFIG_URL, E2E_USER_AGENT, STORAGE_STATE } from "./playwright.config";
 import { navigate } from "./nav";
+import { classifyLoginText, diagnoseLoginFailure, LoginNetworkProbe, safeLocation, waitForAuthenticatedConsole } from "./login-diagnostics";
 
 /**
- * 登录失败时把「页面当时长什么样」打出来。
- *
- * 2026-10-16 的教训：global-setup 挂在 `waitForURL` 上，日志只有一句
- * `Timeout 30000ms exceeded`，完全看不出是**凭据错**、**Casdoor 拒绝回调**、
- * 还是**压根没找到登录表单** —— 三种原因的修法完全不同（改 Secrets / 加白名单 /
- * 改选择器），只能靠猜，一圈试下来要好几个 CI 周期。
- * 所以这里在抛错前把 URL 与可见文本落盘并打到 stdout，让日志自己说清楚。
- * 2026-10-20 增强：额外 dump 页面输入控件（tag/type/name/id/label），
- * 「表单在但选择器匹配不到」与「表单根本没渲染」由此可直接区分。
+ * 登录失败只记录分类、HTTP 计数和脱敏位置，不输出 OAuth query、响应正文、
+ * 输入值、帐号或错误原文。网络观察与错误分类均是诊断；不放宽成功判定。
  */
-async function dumpLoginFailure(page: Page, phase: string): Promise<string> {
+async function dumpLoginFailure(page: Page, phase: string, probe?: LoginNetworkProbe): Promise<string> {
   const url = page.url();
   let body = "";
+  try { body = await page.locator("body").innerText({ timeout: 5_000 }); } catch { /* unreadable */ }
+  let onAuth = false;
   try {
-    body = ((await page.locator("body").innerText({ timeout: 5_000 })) ?? "").replace(/\s+/g, " ");
-  } catch {
-    body = "（读不到正文）";
-  }
-
-  const onCasdoor = url.includes("casdoor.");
-  let hint: string;
-  if (/doesn't exist in the allowed Redirect URI/i.test(body)) {
-    hint = "Casdoor 回调白名单里没有这个 origin —— 去 Casdoor 应用 ecommerce 加 redirect_uri";
-  } else if (/incorrect|invalid|错误|失败/i.test(body)) {
-    hint = "像是 Casdoor 拒了这次登录 —— 先核对 Secrets 里的 E2E_USERNAME / E2E_PASSWORD";
-  } else if (onCasdoor) {
-    hint = "仍停在 Casdoor 上，没跳回控制台 —— 看上面的正文判断是哪一步卡住";
-  } else {
-    hint = "不在 Casdoor 上 —— 检查 CONFIG_URL 与目标站点";
-  }
-
-  let inputs = "";
-  if (onCasdoor) {
-    try {
-      const list = await page.evaluate(() =>
-        Array.from(document.querySelectorAll("input,select,textarea")).map((el) => {
-          const e = el as HTMLInputElement;
-          const label =
-            (e.labels && e.labels[0] && e.labels[0].textContent ? e.labels[0].textContent.trim() : "") ||
-            e.getAttribute("aria-label") ||
-            e.getAttribute("placeholder") ||
-            "";
-          return `${e.tagName}[type=${e.type},name=${e.name},id=${e.id}] "${label}"`;
-        }),
-      );
-      inputs = `输入控件 ${list.length} 个:\n    ${list.join("\n    ")}\n`;
-    } catch {
-      inputs = "（输入控件读取失败）\n";
-    }
-  }
-
-  const report =
-    `\n===== global-setup 登录失败 (${phase}) =====\n` +
-    `CONFIG_URL : ${CONFIG_URL}\n` +
-    `当前 URL   : ${url}\n` +
-    `正文片段   : ${body.slice(0, 600)}\n` +
-    inputs +
-    `判断       : ${hint}\n` +
-    `=============================================\n`;
+    const current = new URL(url);
+    onAuth = probe ? current.origin === probe.origin : current.pathname === "/login/oauth/authorize";
+  } catch { /* invalid URL */ }
+  const signals = [...new Set([...classifyLoginText(body), ...(await probe?.alertSignals() ?? [])])];
+  const network = probe?.summary();
+  const hint = diagnoseLoginFailure(onAuth, signals, network);
+  const report = [
+    `===== global-setup 登录失败 (${phase}) =====`,
+    `CONFIG_URL : ${safeLocation(CONFIG_URL)}`,
+    `当前 URL   : ${safeLocation(url)}`,
+    `可见提示分类: ${signals.join(", ") || "未识别到明确提示"}`,
+    `提交网络计数: ${network ? JSON.stringify(network) : "尚未进入提交观察"}`,
+    `判断       : ${hint}`,
+    "=============================================",
+  ].join("\n") + "\n";
   console.log(report);
-  // 同时落盘，方便从上传的 artifact 里看（test-results 会被 workflow 上传）。
   try {
     mkdirSync("./test-results", { recursive: true });
     writeFileSync("./test-results/global-setup-failure.txt", report);
-  } catch {
-    /* 落盘失败不影响抛错 */
-  }
+  } catch { /* diagnostics must not override the failure */ }
   return hint;
 }
 
@@ -98,6 +61,8 @@ async function globalSetup(_config: FullConfig) {
   // 的 use.userAgent。漏掉的话登录这一次请求不会被标记，指标里会剩下一小撮裸流量。
   const page = await browser.newPage({ userAgent: E2E_USER_AGENT });
 
+  let probe: LoginNetworkProbe | undefined;
+  let phase = "控制台导航";
   try {
     // 隧道抖动偶发让首屏导航超时；这里用带重试的 navigate（见 nav.ts）。
     // globalSetup 不受单条用例 90s 超时约束，所以多给几次重试、单次超时也放宽到 30s。
@@ -107,7 +72,9 @@ async function globalSetup(_config: FullConfig) {
     // 不限定作用域会撞 Playwright 严格模式：`resolved to 2 elements`，
     // 从 2026-09-18 起每次 6 小时巡检都挂在这一行。
     // 取 <main> 里那个而不是 .first()：未登录落地页的 CTA 才是这条链路要走的入口。
+    phase = "控制台登录入口";
     await page.getByRole("main").getByRole("button", { name: "登录" }).click();
+    phase = "身份服务表单等待";
 
     // Casdoor 的登录页。已有会话时它会直接跳回来，所以这两个框可能根本不出现。
     // ⚠️ 这里必须用 waitFor 而不是 isVisible():isVisible() **不接受 timeout**,
@@ -120,34 +87,39 @@ async function globalSetup(_config: FullConfig) {
     // ② 选择器失配（表单在但 getByRole 匹配不到，含严格模式多匹配）。
     // 15s 在 2026-10-20 连续两轮派发里都不够用（表单在 ~30s 后才可见），放宽到 45s；
     // 同时把 waitFor 的失败原因打出来（超时 vs 严格模式冲突），dumpLoginFailure
-    // 也会列出全部输入控件，两种可能都能在日志里直接分辨。
+    // 会记录当前阶段与脱敏状态，不把超时当成通过。
     const usernameBox = page.getByRole("textbox", { name: /username|用户名/i });
     const needsLogin = await usernameBox
       .waitFor({ state: "visible", timeout: 45_000 })
       .then(() => true)
       .catch((err) => {
-        console.log(`[global-setup] 登录表单等待失败: ${String(err).slice(0, 200)}`);
+        console.log(`[global-setup] 登录表单等待失败: ${err instanceof Error ? err.name : "unknown"}`);
         return false;
       });
     console.log(`[global-setup] Casdoor 登录表单: ${needsLogin ? "已出现" : "未出现（见下方 waitForURL 失败 dump）"}`);
 
     if (needsLogin) {
+      phase = "凭据填写与提交";
+      probe = new LoginNetworkProbe(page, new URL(page.url()).origin);
+      await probe.installAlertObserver();
       await usernameBox.fill(username);
       await page.getByRole("textbox", { name: /password|密码/i }).fill(password);
       await page.getByRole("button", { name: /sign in|登录/i }).click();
-      // 给 Casdoor 一点时间渲染结果：凭据错会原地弹错误、成功会 302 回控制台。
-      // 不留这点时间的话，下面 waitForURL 抓到的正文还是登录表单，诊断信息就没用了。
+      // 保持原本的等待节奏。瞬态可见错误由 observer 分类捕获；不能把
+      // HTTP 200 或这段等待结束当成登录成功。
       await page.waitForTimeout(3_000);
     }
 
     // 回到控制台且确实进去了：登出按钮只在已登录时出现。
-    await page.waitForURL(new RegExp(`^${CONFIG_URL}`), { timeout: 30_000 });
-    await page.getByRole("button", { name: "登出" }).waitFor({ timeout: 30_000 });
+    phase = "waitForURL / 登出按钮";
+    await waitForAuthenticatedConsole(page, CONFIG_URL);
   } catch (err) {
-    const hint = await dumpLoginFailure(page, "waitForURL / 登出按钮");
+    const hint = await dumpLoginFailure(page, phase, probe);
+    probe?.dispose();
     await browser.close();
-    throw new Error(`${hint}\n\n原始错误: ${String(err)}`);
+    throw new Error(`${hint}\n阶段: ${phase}；错误类型: ${err instanceof Error ? err.name : "unknown"}`);
   }
+  probe?.dispose();
 
   await page.context().storageState({ path: STORAGE_STATE });
   await browser.close();
