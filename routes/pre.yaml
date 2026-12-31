@@ -68,6 +68,9 @@ routes:
 anonymous:
   - /search.v1.SearchService/Search
   - /product.v1.ProductService/GetProductDetail
+  - /product.v1.ProductService/ListCatalogCategories
+  - /product.v1.ProductService/ListCatalogProducts
+  - /product.v1.ProductService/GetCatalogProduct
   - /user.v1.UserService/SignIn
   # 支付宝异步通知/同步回调由支付宝服务端发起，不可能带我们的 JWT；
   # 可信性靠报文签名验证（payment 侧 DecodeNotification），不走网关认证。

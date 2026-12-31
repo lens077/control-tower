@@ -1,6 +1,9 @@
 package routes
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestParseAllEnvs(t *testing.T) {
 	for _, env := range Envs() {
@@ -47,6 +50,37 @@ func TestDirectHost(t *testing.T) {
 	for target, want := range cases {
 		if got := (Entry{Target: target}).DirectHost(); got != want {
 			t.Errorf("DirectHost(%q) = %q, want %q", target, got, want)
+		}
+	}
+}
+
+// The public product surface is deliberately an exact read-only allowlist.
+func TestPublicProductCatalogPaths(t *testing.T) {
+	const prefix = "/product.v1.ProductService/"
+	want := []string{"GetProductDetail", "ListCatalogCategories", "ListCatalogProducts", "GetCatalogProduct"}
+	for _, env := range Envs() {
+		p, err := Parse(env)
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := make(map[string]int)
+		for _, path := range p.Anonymous {
+			if strings.HasPrefix(path, prefix) {
+				seen[strings.TrimPrefix(path, prefix)]++
+			}
+		}
+		if len(seen) != len(want) {
+			t.Fatalf("%s has unexpected public Product methods: %v", env, seen)
+		}
+		for _, method := range want {
+			if seen[method] != 1 {
+				t.Fatalf("%s missing or duplicate public Product method %s", env, method)
+			}
+			for _, other := range append(p.Guest, p.OptionalAuth...) {
+				if other == prefix+method {
+					t.Fatalf("%s overlapping auth classification for %s", env, method)
+				}
+			}
 		}
 	}
 }
