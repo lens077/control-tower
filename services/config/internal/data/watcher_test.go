@@ -67,8 +67,8 @@ func TestSubscribe_FiltersByNamespaceEnvAndKey(t *testing.T) {
 	assert.Empty(t, other, "别的 environment 不该收到事件")
 }
 
-// 慢订阅者不能拖住监听协程:缓冲满了就丢事件,publish 必须始终立即返回。
-func TestPublish_DropsWhenSubscriberBufferIsFull(t *testing.T) {
+// 慢订阅者不能拖住监听协程:缓冲满时 publish 仍须返回。
+func TestPublish_DoesNotBlockOnFullSubscriber(t *testing.T) {
 	w := newTestWatcher()
 	ch, cancel := w.Subscribe("cart", "dev", nil)
 	defer cancel()
@@ -87,7 +87,51 @@ func TestPublish_DropsWhenSubscriberBufferIsFull(t *testing.T) {
 		t.Fatal("publish blocked on a full subscriber buffer")
 	}
 
-	assert.Len(t, ch, subBuffer, "缓冲应被填满,多出来的事件直接丢弃")
+	assert.Len(t, ch, subBuffer, "关闭的订阅仍可读出先前已排队的事件")
+}
+
+// A slow subscriber must not miss the final update and keep a seemingly healthy
+// stream. A caught-up subscriber must keep receiving the same events uninterrupted.
+func TestPublish_OverflowDisconnectsOnlySlowSubscriber(t *testing.T) {
+	w := newTestWatcher()
+	slow, stopSlow := w.Subscribe("test", "dev", nil)
+	defer stopSlow()
+	fast, stopFast := w.Subscribe("test", "dev", nil)
+	defer stopFast()
+
+	for i := 1; i <= subBuffer+1; i++ {
+		ev := biz.ChangeEvent{Namespace: "test", Environment: "dev", Key: "busy.yaml", Version: int32(i)}
+		if i == subBuffer+1 {
+			// No later notification for this key will mask a missed update.
+			ev.Key = "final.yaml"
+		}
+		w.publish(ev)
+		got, ok := recvWithin(t, fast)
+		require.True(t, ok)
+		require.Equal(t, ev, got)
+	}
+	for i := 1; i <= subBuffer; i++ {
+		got, ok := recvWithin(t, slow)
+		require.True(t, ok)
+		require.Equal(t, int32(i), got.Version)
+	}
+	select {
+	case _, ok := <-slow:
+		require.False(t, ok, "the lagging stream must terminate so its client can request a fresh snapshot")
+	default:
+		t.Fatal("final.yaml was dropped but the lagging stream is still open")
+	}
+
+	stopSlow() // An overflowed stream can still cancel safely.
+	fresh, stopFresh := w.Subscribe("test", "dev", nil)
+	defer stopFresh()
+	next := biz.ChangeEvent{Namespace: "test", Environment: "dev", Key: "next.yaml", Version: 1}
+	w.publish(next)
+	for _, ch := range []<-chan biz.ChangeEvent{fast, fresh} {
+		got, ok := recvWithin(t, ch)
+		require.True(t, ok)
+		require.Equal(t, next, got)
+	}
 }
 
 // 链路断开必须让每个订阅者都感知到 —— 关闭 channel 而不是静默停止投递。
