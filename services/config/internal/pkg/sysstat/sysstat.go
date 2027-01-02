@@ -21,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/shirou/gopsutil/v4/cpu"
 	"github.com/shirou/gopsutil/v4/disk"
 	"github.com/shirou/gopsutil/v4/mem"
 	"github.com/shirou/gopsutil/v4/net"
@@ -86,12 +87,13 @@ type Sampler struct {
 
 	current atomic.Pointer[Snapshot]
 
+	// 各自保留最后一次读取成功的时间：另一项读取成功不能缩短本项的差分区间。
 	// 仅由采样 goroutine 访问,无需加锁
-	prevAt      time.Time
+	prevCPUAt   time.Time
+	prevNetAt   time.Time
 	prevCPUSecs float64
 	prevRx      uint64
 	prevTx      uint64
-	havePrev    bool
 }
 
 var Module = fx.Module("sysstat",
@@ -156,18 +158,14 @@ func (s *Sampler) sample() *Snapshot {
 		DiskPath:  s.diskPath,
 	}
 
-	elapsed := now.Sub(s.prevAt).Seconds()
-	usable := s.havePrev && elapsed > 0
-
 	s.sampleLimits(snap)
-	s.sampleCPU(snap, elapsed, usable)
+	times, err := s.proc.Times()
+	s.recordCPU(snap, times, err)
 	s.sampleMemory(snap)
 	s.sampleRuntime(snap)
 	s.sampleDisk(snap)
-	s.sampleNetwork(snap, elapsed, usable)
-
-	s.prevAt = now
-	s.havePrev = true
+	counters, err := net.IOCounters(true)
+	s.recordNetwork(snap, counters, err)
 	return snap
 }
 
@@ -191,8 +189,7 @@ func (s *Sampler) sampleLimits(snap *Snapshot) {
 	}
 }
 
-func (s *Sampler) sampleCPU(snap *Snapshot, elapsed float64, usable bool) {
-	times, err := s.proc.Times()
+func (s *Sampler) recordCPU(snap *Snapshot, times *cpu.TimesStat, err error) {
 	if err != nil {
 		snap.Degraded = append(snap.Degraded, "cpu: "+err.Error())
 		return
@@ -200,7 +197,8 @@ func (s *Sampler) sampleCPU(snap *Snapshot, elapsed float64, usable bool) {
 	// 用户态 + 内核态。不算 iowait 等 —— 那些是等,不是本进程在烧 CPU。
 	total := times.User + times.System
 
-	if usable && snap.CPULimitCores > 0 {
+	elapsed := snap.SampledAt.Sub(s.prevCPUAt).Seconds()
+	if !s.prevCPUAt.IsZero() && elapsed > 0 && snap.CPULimitCores > 0 {
 		// (这段时间用掉的 CPU 秒数 / 墙上时间) 就是占用的核数,再除以上限。
 		cores := (total - s.prevCPUSecs) / elapsed
 		snap.CPUPercent = cores / snap.CPULimitCores * 100
@@ -210,7 +208,7 @@ func (s *Sampler) sampleCPU(snap *Snapshot, elapsed float64, usable bool) {
 			snap.CPUPercent = 0
 		}
 	}
-	s.prevCPUSecs = total
+	s.prevCPUAt, s.prevCPUSecs = snap.SampledAt, total
 }
 
 func (s *Sampler) sampleMemory(snap *Snapshot) {
@@ -240,11 +238,10 @@ func (s *Sampler) sampleDisk(snap *Snapshot) {
 	snap.DiskTotalBytes = usage.Total
 }
 
-func (s *Sampler) sampleNetwork(snap *Snapshot, elapsed float64, usable bool) {
+func (s *Sampler) recordNetwork(snap *Snapshot, counters []net.IOCountersStat, err error) {
 	// pernic=true 才能把 lo 排掉。回环流量在这里是纯噪音:
 	// 健康检查、进程内自调用都走 lo,把它算进「网络使用率」会让一个
 	// 完全没有外部流量的实例看起来很忙。
-	counters, err := net.IOCounters(true)
 	if err != nil {
 		snap.Degraded = append(snap.Degraded, "network: "+err.Error())
 		return
@@ -259,7 +256,8 @@ func (s *Sampler) sampleNetwork(snap *Snapshot, elapsed float64, usable bool) {
 		tx += c.BytesSent
 	}
 
-	if usable {
+	elapsed := snap.SampledAt.Sub(s.prevNetAt).Seconds()
+	if !s.prevNetAt.IsZero() && elapsed > 0 {
 		// 计数器可能因为网卡重建而回退,回退时这一轮不出速率而不是出负数
 		if rx >= s.prevRx {
 			snap.NetRxBytesPerSec = float64(rx-s.prevRx) / elapsed
@@ -268,5 +266,5 @@ func (s *Sampler) sampleNetwork(snap *Snapshot, elapsed float64, usable bool) {
 			snap.NetTxBytesPerSec = float64(tx-s.prevTx) / elapsed
 		}
 	}
-	s.prevRx, s.prevTx = rx, tx
+	s.prevNetAt, s.prevRx, s.prevTx = snap.SampledAt, rx, tx
 }
