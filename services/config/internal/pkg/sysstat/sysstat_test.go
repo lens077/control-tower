@@ -1,10 +1,13 @@
 package sysstat
 
 import (
+	"errors"
 	"os"
 	"testing"
 	"time"
 
+	"github.com/shirou/gopsutil/v4/cpu"
+	"github.com/shirou/gopsutil/v4/net"
 	"github.com/shirou/gopsutil/v4/process"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -56,12 +59,12 @@ func TestSample_第二次采样产出合法速率(t *testing.T) {
 // 计数器回退(容器重启、网卡重建)时这一轮不出速率,而不是出一个巨大的负值。
 func TestSampleNetwork_计数器回退时不产出负速率(t *testing.T) {
 	s := newTestSampler(t)
-	s.havePrev = true
 	// 把上一次的计数设成一个不可能达到的大数,模拟回退
 	s.prevRx, s.prevTx = 1<<62, 1<<62
 
-	snap := &Snapshot{}
-	s.sampleNetwork(snap, 1.0, true)
+	snap := &Snapshot{SampledAt: time.Unix(10, 0)}
+	s.prevNetAt = snap.SampledAt.Add(-time.Second)
+	s.recordNetwork(snap, []net.IOCountersStat{{Name: "eth0", BytesRecv: 10, BytesSent: 20}}, nil)
 
 	assert.Zero(t, snap.NetRxBytesPerSec)
 	assert.Zero(t, snap.NetTxBytesPerSec)
@@ -72,8 +75,9 @@ func TestSampleCPU_时间回退时钳到零(t *testing.T) {
 	s := newTestSampler(t)
 	s.prevCPUSecs = 1e9 // 远大于本进程实际用掉的 CPU 秒数
 
-	snap := &Snapshot{CPULimitCores: 4}
-	s.sampleCPU(snap, 1.0, true)
+	snap := &Snapshot{SampledAt: time.Unix(10, 0), CPULimitCores: 4}
+	s.prevCPUAt = snap.SampledAt.Add(-time.Second)
+	s.recordCPU(snap, &cpu.TimesStat{User: 10}, nil)
 
 	assert.Zero(t, snap.CPUPercent, "宁可显示 0 也不显示负的百分比")
 }
@@ -110,3 +114,29 @@ func TestSnapshot_并发读安全(t *testing.T) {
 }
 
 func isNaN(f float64) bool { return f != f }
+
+func TestRatesUseLastSuccessfulPerSignalSample(t *testing.T) {
+	var s Sampler
+	failure := errors.New("read failed")
+	check := func(sec int64, cpuSec float64, cpuErr error, received uint64, netErr error, wantCPU, wantRx float64) {
+		t.Helper()
+		now := time.Unix(sec, 0)
+		snap := &Snapshot{SampledAt: now, CPULimitCores: 2}
+		s.recordCPU(snap, &cpu.TimesStat{User: cpuSec}, cpuErr)
+		s.recordNetwork(snap, []net.IOCountersStat{{Name: "eth0", BytesRecv: received, BytesSent: 2 * received}}, netErr)
+		require.Equal(t, wantCPU, snap.CPUPercent, "CPU at %d", sec)
+		require.Equal(t, wantRx, snap.NetRxBytesPerSec, "receive at %d", sec)
+		require.Equal(t, 2*wantRx, snap.NetTxBytesPerSec, "send at %d", sec)
+		if cpuErr != nil {
+			require.Contains(t, snap.Degraded, "cpu: read failed")
+		}
+		if netErr != nil {
+			require.Contains(t, snap.Degraded, "network: read failed")
+		}
+	}
+	check(0, 0, failure, 100, nil, 0, 0)
+	check(10, 50, nil, 200, nil, 0, 10)    // first valid CPU reading is a baseline
+	check(20, 0, failure, 300, nil, 0, 10) // network is unaffected
+	check(30, 60, nil, 0, failure, 25, 0)  // CPU spans 20s, not 10s
+	check(40, 65, nil, 500, nil, 25, 10)   // network spans 20s, not 10s
+}
