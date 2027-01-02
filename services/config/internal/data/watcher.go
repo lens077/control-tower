@@ -19,7 +19,7 @@ const notifyChannel = "config_changed"
 
 const (
 	// subBuffer 每个订阅者的事件缓冲。配置变更是低频事件,16 已经很宽裕;
-	// 真溢出说明订阅方卡住了,此时丢事件也比阻塞监听协程好。
+	// 真溢出时断开该订阅,让客户端重连补快照,不阻塞其他订阅者。
 	subBuffer = 16
 	// 监听连接掉线后的重连退避区间
 	reconnectMinBackoff = time.Second
@@ -146,7 +146,7 @@ func (w *Watcher) Subscribe(namespace, environment string, keys []string) (<-cha
 }
 
 // publish 非阻塞扇出。任何一个订阅者卡住都不能拖慢监听协程,
-// 因此缓冲满了就丢事件并告警 —— 丢事件的后果由客户端重连重取快照兜底。
+// 缓冲满时原子地移除并关闭该订阅,让 WatchKeys 结束旧流并允许客户端重取快照。
 func (w *Watcher) publish(ev biz.ChangeEvent) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
@@ -157,7 +157,9 @@ func (w *Watcher) publish(ev biz.ChangeEvent) {
 		select {
 		case s.ch <- ev:
 		default:
-			w.log.Warn("订阅者缓冲已满,丢弃变更事件",
+			delete(w.subs, s)
+			close(s.ch)
+			w.log.Warn("订阅者缓冲已满,已断开该订阅以重新同步",
 				zap.String("namespace", ev.Namespace),
 				zap.String("environment", ev.Environment),
 				zap.String("key", ev.Key),
