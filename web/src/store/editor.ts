@@ -12,7 +12,12 @@ export interface EditorState {
 function readSaved(): Partial<Pick<EditorState, "namespace" | "environment">> {
   try {
     const raw = localStorage.getItem("config_editor_ctx");
-    return raw ? JSON.parse(raw) : {};
+    const value: unknown = raw ? JSON.parse(raw) : null;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    return {
+      namespace: "namespace" in value && typeof value.namespace === "string" ? value.namespace : "",
+      environment: "environment" in value && typeof value.environment === "string" ? value.environment : "dev",
+    };
   } catch {
     return {};
   }
